@@ -1,7 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="The complete guide to marketing knowledge: fundamentals, strategy, research, digital marketing, SEO, PPC, content, social, email, branding, advertising, analytics, martech, AI and frameworks.">
+<title>MarketersGuide.org - Understand Marketing. Master the Discipline.</title>
 <style>
 :root{--paper:#faf8f4;--ink:#1c2333;--muted:#5b6478;--line:#e6e1d8;--accent:#1f5eff;--accent2:#0e9f6e;--card:#ffffff;--navy:#101828}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Georgia,'Times New Roman',serif;text-align:left}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Georgia,"Times New Roman",serif;text-align:left}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}.wrap.narrow{max-width:780px}
 /* header */
 .topbar{position:sticky;top:0;z-index:50;background:rgba(250,248,244,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -54,7 +61,7 @@ a.card:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(16,24,40,.1)
 .defs>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
 .defs dt{font-family:Verdana,system-ui,sans-serif;font-weight:700;font-size:14.5px}.defs dd{margin:4px 0 0;color:#374151}
 ol.steps{list-style:none;padding:0;counter-reset:s}ol.steps li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px 12px 52px;margin:10px 0;position:relative}ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 13px Verdana,sans-serif}
-ul.ticks{list-style:none;padding:0}ul.ticks li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 40px;margin:8px 0;position:relative}ul.ticks li::before{content:"✓";position:absolute;left:14px;color:var(--accent2);font-weight:700}ul.ticks.warn li::before{content:"!";color:#c2410c}
+ul.ticks{list-style:none;padding:0}ul.ticks li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 40px;margin:8px 0;position:relative}ul.ticks li::before{content:"&#10003;";position:absolute;left:14px;color:var(--accent2);font-weight:700}ul.ticks.warn li::before{content:"!";color:#c2410c}
 .faqs details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:12px 16px}details summary{cursor:pointer;font-family:Verdana,system-ui,sans-serif;font-size:14.5px;font-weight:700}details p{color:#374151}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.facts>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}.facts b{display:block;font-family:Verdana,system-ui,sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
 .nl{background:var(--navy);color:#fff;border-radius:16px;padding:28px}.nl form{display:flex;gap:8px;max-width:460px}.nl input{flex:1;padding:11px 14px;border-radius:10px;border:0}.nl button{padding:11px 20px;border-radius:10px;border:0;background:var(--accent2);color:#fff;cursor:pointer}
@@ -78,25 +85,25 @@ footer a{color:#cbd5e1;text-decoration:none;display:block;padding:3px 0}footer a
 
 <header class="topbar"><div class="topbar-in">
 <a class="brand" href="#/"><span class="brand-mark">M</span><span><b>Marketers Guide</b><small>Understand Marketing. Master the Discipline.</small></span></a>
-<button id="navToggle" aria-label="Menu">☰</button>
+<button id="navToggle" aria-label="Menu">&#9776;</button>
 <nav id="siteNav" aria-label="Primary">
 <a href="#/">Home</a>
-<span class="hasdrop"><button class="dropbtn">Marketing ▾</button><span class="drop">
-<a href="#/marketing-fundamentals/">01 · Marketing Fundamentals <span>first principles, mix, orientations</span></a>
-<a href="#/marketing-strategy/">02 · Strategy &amp; Planning <span>positioning, plans, budgets</span></a>
-<a href="#/market-research/">03 · Research &amp; Behaviour <span>insight, segments, psychology</span></a>
-<a href="#/digital-marketing/">04 · Digital Marketing <span>channels &amp; strategy</span></a>
-<a href="#/seo/">05 · SEO <span>rank &amp; authority</span></a>
-<a href="#/ppc/">06 · SEM &amp; PPC <span>paid search that pays</span></a>
-<a href="#/content-marketing/">07 · Content &amp; Copy <span>attract &amp; persuade</span></a>
-<a href="#/social-media-marketing/">08 · Social Media <span>community &amp; paid social</span></a>
-<a href="#/email-marketing/">09 · Email <span>owned revenue engine</span></a>
-<a href="#/branding/">10 · Branding <span>meaning that commands margin</span></a>
-<a href="#/advertising/">11 · Advertising <span>creative + media</span></a>
-<a href="#/sales-conversion/">12 · Sales &amp; Conversion <span>funnels that close</span></a>
-<a href="#/marketing-analytics/">13 · Analytics <span>prove &amp; improve</span></a>
-<a href="#/martech-ai/">14 · Martech &amp; AI <span>stack &amp; automation</span></a>
-<a href="#/marketing-frameworks/">15 · Frameworks <span>models that guide decisions</span></a>
+<span class="hasdrop"><button class="dropbtn">Marketing &#9662;</button><span class="drop">
+<a href="#/marketing-fundamentals/">01 - Marketing Fundamentals <span>first principles, mix, orientations</span></a>
+<a href="#/marketing-strategy/">02 - Strategy &amp; Planning <span>positioning, plans, budgets</span></a>
+<a href="#/market-research/">03 - Research &amp; Behaviour <span>insight, segments, psychology</span></a>
+<a href="#/digital-marketing/">04 - Digital Marketing <span>channels &amp; strategy</span></a>
+<a href="#/seo/">05 - SEO <span>rank &amp; authority</span></a>
+<a href="#/ppc/">06 - SEM &amp; PPC <span>paid search that pays</span></a>
+<a href="#/content-marketing/">07 - Content &amp; Copy <span>attract &amp; persuade</span></a>
+<a href="#/social-media-marketing/">08 - Social Media <span>community &amp; paid social</span></a>
+<a href="#/email-marketing/">09 - Email <span>owned revenue engine</span></a>
+<a href="#/branding/">10 - Branding <span>meaning that commands margin</span></a>
+<a href="#/advertising/">11 - Advertising <span>creative + media</span></a>
+<a href="#/sales-conversion/">12 - Sales &amp; Conversion <span>funnels that close</span></a>
+<a href="#/marketing-analytics/">13 - Analytics <span>prove &amp; improve</span></a>
+<a href="#/martech-ai/">14 - Martech &amp; AI <span>stack &amp; automation</span></a>
+<a href="#/marketing-frameworks/">15 - Frameworks <span>models that guide decisions</span></a>
 </span></span>
 <a href="#/digital-marketing/">Digital Marketing</a>
 <a href="#/marketing-strategy/">Strategies</a>
@@ -104,17 +111,20 @@ footer a{color:#cbd5e1;text-decoration:none;display:block;padding:3px 0}footer a
 <a href="#/resources/">Resources</a>
 <a href="#/blog/">Blog</a>
 </nav>
-<div class="searchbox"><input id="q" type="search" placeholder="Search guides…" aria-label="Search guides"><div id="sug" class="sug" hidden></div></div>
+<div class="searchbox"><input id="q" type="search" placeholder="Search guides..." aria-label="Search guides"><div id="sug" class="sug" hidden></div></div>
 </div></header>
 
 <main id="app" aria-live="polite"><div class="wrap"><p>Loading the knowledge library…</p></div></main>
 
 <footer><div class="foot-grid">
-<div><h4>Disciplines 1–5</h4><a href="#/marketing-fundamentals/">Marketing Fundamentals</a><a href="#/marketing-strategy/">Strategy &amp; Planning</a><a href="#/market-research/">Research &amp; Behaviour</a><a href="#/digital-marketing/">Digital Marketing</a><a href="#/seo/">SEO</a></div>
-<div><h4>Disciplines 6–10</h4><a href="#/ppc/">SEM &amp; PPC</a><a href="#/content-marketing/">Content &amp; Copywriting</a><a href="#/social-media-marketing/">Social Media</a><a href="#/email-marketing/">Email Marketing</a><a href="#/branding/">Branding</a></div>
-<div><h4>Disciplines 11–15</h4><a href="#/advertising/">Advertising</a><a href="#/sales-conversion/">Sales &amp; Conversion</a><a href="#/marketing-analytics/">Analytics</a><a href="#/martech-ai/">Martech &amp; AI</a><a href="#/marketing-frameworks/">Frameworks</a></div>
+<div><h4>Disciplines 1-5</h4><a href="#/marketing-fundamentals/">Marketing Fundamentals</a><a href="#/marketing-strategy/">Strategy &amp; Planning</a><a href="#/market-research/">Research &amp; Behaviour</a><a href="#/digital-marketing/">Digital Marketing</a><a href="#/seo/">SEO</a></div>
+<div><h4>Disciplines 6-10</h4><a href="#/ppc/">SEM &amp; PPC</a><a href="#/content-marketing/">Content &amp; Copywriting</a><a href="#/social-media-marketing/">Social Media</a><a href="#/email-marketing/">Email Marketing</a><a href="#/branding/">Branding</a></div>
+<div><h4>Disciplines 11-15</h4><a href="#/advertising/">Advertising</a><a href="#/sales-conversion/">Sales &amp; Conversion</a><a href="#/marketing-analytics/">Analytics</a><a href="#/martech-ai/">Martech &amp; AI</a><a href="#/marketing-frameworks/">Frameworks</a></div>
 <div><h4>Industries</h4><a href="#/real-estate-marketing/">Real Estate</a><a href="#/healthcare-marketing/">Healthcare</a><a href="#/saas-marketing/">SaaS</a><a href="#/ecommerce-marketing/">Ecommerce</a><a href="#/restaurant-marketing/">Restaurants</a><a href="#/nonprofit-marketing/">Nonprofit</a></div>
 <div><h4>Library</h4><a href="#/case-studies/">Case Studies</a><a href="#/blog/">Journal</a><a href="#/resources/">Templates &amp; Resources</a><a href="#/sitemap/">Sitemap</a><a href="#/about/">How we write</a><a href="#/admin/">Contribute</a></div>
 </div><div class="foot-base">© <span id="year">2026</span> MarketersGuide.org — Understand Marketing. Master the Discipline. · <a href="#/sitemap/" style="display:inline">Sitemap</a></div></footer>
 
 <script type="module" src="src/app.js"></script>
+
+</body>
+</html>
