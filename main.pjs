@@ -1,0 +1,16 @@
+// MarketersGuide.org — site configuration (Perchance lists + meta)
+// Presentation lives in index.html + src/*.js. Content lives in src/data.js.
+
+$meta
+  title = MarketersGuide.org — Understand Marketing. Master the Discipline.
+  shortTitle = Marketers Guide
+  description = The complete guide to marketing knowledge: fundamentals, strategy, research, digital marketing, SEO, PPC, content, social, email, branding, advertising, analytics, martech, AI and frameworks — with guides, templates and case studies.
+  image = https://user.uploads.dev/file/88e5e75d925699792209fc3c3937100f.jpg
+  icon = https://user.uploads.dev/file/88e5e75d925699792209fc3c3937100f.jpg
+  tags = marketing, digital marketing, seo, branding, marketing strategy, content marketing, analytics
+  header
+    mode = minimal
+
+siteName = Marketers Guide
+siteTagline = Understand Marketing. Master the Discipline.
+siteDomain = https://marketersguide.org/
