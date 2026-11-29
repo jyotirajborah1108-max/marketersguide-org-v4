@@ -63,6 +63,7 @@ disciplines are safe because the URL includes the discipline.
 - Hostinger serves `<route>/index.html` directly at the clean URL. Deploy the
   generated route folders plus `index.html`, `404.html`, `sitemap.xml`,
   `robots.txt`, and `src/`.
+- **Template source of truth: this repository only.** Copies in other workspaces are stale snapshots; edit `src/app.js` and `index.html` here, run `npm run build`, and deploy from this repo.
 - Crawlers do not need JavaScript: disable JS or fetch the HTML directly and the
   complete guide body, metadata, canonical, and internal links must be present.
 - `main.pjs` is legacy Perchance configuration. The static build does not use it.
@@ -93,8 +94,8 @@ disciplines are safe because the URL includes the discipline.
 
 - Real CMS persistence (server-backed) replacing localStorage drafts
 - Reading progress bar, estimated read time (never invented per-page dates — see `LIBRARY_EDITION`)
-- Newsletter provider wiring (currently browser-local demo list `mg_newsletter_list`)
-- OG social card image (`$meta.image`, max 5 MiB) + favicon
+- Newsletter provider integration, if a signup form is reintroduced
+- Named author bios with verifiable credentials, page imagery with useful alt text, and a favicon
 - Pagination/analytics/Search Console hooks, print stylesheet for guides
 - Comments (`comments-plugin`) on journal posts; AI glossary helper (`ai-text-plugin`)
 
