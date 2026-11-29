@@ -76,13 +76,8 @@ function breadcrumbs(items){
 function faqBlock(faqs){
   return `<section class="block"><h2 id="faqs">Frequently asked questions</h2><div class="faqs">${faqs.map(f=>`<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("")}</div></section>`;
 }
-function newsletter(){
-  return `<section class="block nl"><h2>The Marketer's Briefing</h2><p>One practical marketing lesson per week. No spam, unsubscribe anytime.</p><form id="nlForm"><input id="nlEmail" type="email" required placeholder="you@company.com" aria-label="Email address"><button type="submit">Notify me</button></form><p class="tiny" id="nlMsg">Demo signup — this demo stores your address only in this browser. Connect an email provider to send real issues.</p></section>`;
-}
-function bindNewsletter(){
-  if (!isBrowser) return;
-  const f = $("#nlForm"); if(!f) return;
-  f.addEventListener("submit", e => { e.preventDefault(); const v = $("#nlEmail").value; try{ const l = JSON.parse(localStorage.getItem("mg_newsletter_list")||"[]"); l.push({email:v, at:new Date().toISOString()}); localStorage.setItem("mg_newsletter_list", JSON.stringify(l)); }catch{} $("#nlMsg").textContent = "Saved in this browser's demo list ("+v+"). Wire an email provider in bindNewsletter() to send real issues."; f.reset(); });
+function libraryCta(){
+  return `<section class="block nl"><h2>Put the ideas to work</h2><p>Move from reference to action with practical templates, campaign evidence and the editorial standard behind the library.</p><div class="cta-links"><a href="/resources/">Browse practical templates →</a><a href="/case-studies/">Read case studies →</a><a href="/about/">How we write →</a></div></section>`;
 }
 
 /* ---------- pages ---------- */
@@ -100,6 +95,13 @@ function renderHome(){
     <div class="hero-stats"><div><b>15</b><span>disciplines</span></div><div><b>${total}</b><span>knowledge guides</span></div><div><b>25</b><span>industry playbooks</span></div><div><b>${BLOG_POSTS.length}</b><span>journal articles</span></div></div>
   </div></section>
   <div class="wrap">
+    <section class="block" id="start-here"><div class="sechead"><h2>Start here: three essential guides</h2><a href="/sitemap/">Browse all ${total} guides →</a></div>
+      <p>New to the library? These three flagship guides show how to connect an offer to its market, organise search demand and judge the cost of growth.</p>
+      <div class="grid3">
+        <a class="card" href="/marketing-fundamentals/marketing-mix-4ps/"><span class="card-num">Foundations</span><h3>Marketing Mix (4Ps)</h3><p>Audit product, price, place and promotion as one coherent system, then find the lever constraining growth.</p><span class="card-meta">Read the flagship guide →</span></a>
+        <a class="card" href="/seo/keyword-clustering/"><span class="card-num">SEO</span><h3>Keyword Clustering</h3><p>Use SERP overlap to group keywords by intent, choose one parent URL and prevent cannibalisation.</p><span class="card-meta">Read the flagship guide →</span></a>
+        <a class="card" href="/marketing-analytics/customer-acquisition-cost/"><span class="card-num">Analytics</span><h3>Customer Acquisition Cost</h3><p>Count the full cost of winning a customer, judge payback and LTV:CAC, and lower CAC structurally.</p><span class="card-meta">Read the flagship guide →</span></a>
+      </div></section>
     <section class="block"><div class="sechead"><h2>Explore the 15 disciplines</h2><a href="/sitemap/">Full sitemap →</a></div>
       <div class="grid">${CATEGORIES.map(catCard).join("")}</div></section>
     <section class="block split">
@@ -117,12 +119,20 @@ function renderHome(){
       <div class="grid3">${CASE_STUDIES.slice(0,3).map(caseCard).join("")}</div></section>
     <section class="block"><div class="sechead"><h2>From the journal</h2><a href="/blog/">All articles →</a></div>
       <div class="grid3">${BLOG_POSTS.slice(0,3).map(blogCard).join("")}</div></section>
-    ${newsletter()}
+    <section class="block" id="editorial-standard"><div class="sechead"><h2>Evidence you can inspect</h2><a href="/about/">How we write →</a></div>
+      <p>Prepared by the Marketers Guide editorial team, this is a reference library rather than a stream of hot takes. Flagship guides show their reference edition, reading time and cited sources so you can check the evidence behind the advice.</p>
+      <div class="facts">
+        <div><b>Clear provenance</b><span>Organisation-level bylines identify the editorial team and the guide's place in the library.</span></div>
+        <div><b>Dated reference</b><span>The ${LIBRARY_EDITION} edition is stated on flagship guides, articles and case studies.</span></div>
+        <div><b>Cited sources</b><span>Flagship guides list authoritative sources alongside definitions, methods and further reading.</span></div>
+        <div><b>Applied evidence</b><span>Worked examples and case studies connect frameworks to decisions, execution and results.</span></div>
+      </div></section>
+    ${libraryCta()}
     <section class="block"><h2>How this library is organised</h2>
       <p>Each discipline is a <b>landing page</b> (overview + navigation) → containing <b>pillar guides</b> (comprehensive topics) → supported by <b>focused pages</b> (single questions, methods, tools) → extended by <b>articles and case studies</b>. Every page links up to its parent and sideways to genuinely related ideas, so you can read linearly or follow curiosity.</p>
-      <p><a href="/sitemap/">Browse the full sitemap</a> · <a href="/resources/">Templates &amp; resources</a> · <a href="/admin/">Contribute via the admin</a></p></section>
+      <p><a href="/sitemap/">Browse the full sitemap</a> · <a href="/resources/">Templates &amp; resources</a> · <a href="/about/">Editorial standard</a></p></section>
   </div>`;
-  bindSearchHero(); bindNewsletter();
+  bindSearchHero();
 }
 function caseCard(cs){ return `<a class="card" href="/${cs.slug}/"><span class="card-num">Case</span><h3>${cs.title}</h3><p>${cs.description}</p><span class="card-meta">${cs.result} →</span></a>`; }
 function blogCard(b){ return `<a class="card" href="/blog/${b.slug}/"><span class="card-num">${b.tag}</span><h3>${b.title}</h3><p>${b.excerpt}</p><span class="card-meta">Read article →</span></a>`; }
@@ -149,7 +159,6 @@ function renderCategory(slug){
   <p class="tiny"><a href="/blog/">All journal articles →</a></p></section>
   <section class="block" id="next2"><h2>Keep learning</h2><div class="grid">${[rel, CATEGORIES[(CATEGORIES.indexOf(c)+1)%CATEGORIES.length]].map(catCard).join("")}</div>
   <p class="tiny">Other disciplines: ${others.slice(0,8).map(o=>`<a href="/${o.slug}/">${o.title}</a>`).join(" · ")} · <a href="/sitemap/">full sitemap</a></p></section></div>`;
-  bindNewsletter();
 }
 function featTopic(c,t){
   return `<a class="card" href="/${c.slug}/${slugify(t)}/"><h3>${t}</h3><p>${directAnswer(t,c).slice(0,140)}…</p><span class="card-meta">Read guide →</span></a>`;
@@ -179,7 +188,7 @@ function renderTopic(catSlug, topicSlug){
   const rel = relatedTopics(t,c,CATEGORIES);
   const dates = "Reference edition · " + LIBRARY_EDITION;
   const kind = g ? "In-depth flagship guide" : custom ? "Community-contributed guide" : "Knowledge guide";
-  const whenBase = g ? "Written " + LIBRARY_EDITION + " with cited sources" : custom ? "Contributed via the admin demo" : dates;
+  const whenBase = g ? "Written " + LIBRARY_EDITION + " with cited sources" : custom ? "Community-contributed guide" : dates;
   const readMins = g ? Math.max(4, Math.round([...g.intro, ...g.sections.map(s=>s.body), ...(g.deep||[]).map(s=>s.body)].join(" ").split(" ").length / 200)) : null;
   const when = readMins ? whenBase + " · " + readMins + " min read" : whenBase;
   setSEO({ title:meta.title, path:`/${c.slug}/${slugify(t)}/`, description:meta.description,
@@ -211,11 +220,10 @@ function renderTopic(catSlug, topicSlug){
   <section class="block" id="read"><h2>Related guides</h2>
   <p>Continue inside <a href="/${c.slug}/">${c.title}</a>: ${rel.slice(0,3).map(r=>`<a href="/${r.category.slug}/${slugify(r.topic)}/">${r.topic}</a>`).join(", ")} — each builds on this page with a narrower job to be done.</p>
   <div class="chips">${rel.map(r=>topicLink(r.category,r.topic)).join("")}</div>
-  <p class="tiny">Parent discipline: <a href="/${c.slug}/">${c.title}</a> · ${custom ? "Community-contributed guide (via admin)." : g ? "Flagship guide with cited sources." : "Part of the structured knowledge library."} <a href="/sitemap/">Sitemap</a></p></section>
+  <p class="tiny">Parent discipline: <a href="/${c.slug}/">${c.title}</a> · ${custom ? "Community-contributed guide." : g ? "Flagship guide with cited sources." : "Part of the structured knowledge library."} <a href="/sitemap/">Sitemap</a></p></section>
   <section class="block" id="journal"><h2>Deeper reading from the journal</h2><div class="grid3">${relatedPostsFor(c.slug,3).map(blogCard).join("")}</div></section>
   ${furtherReading(c)}
-  ${newsletter()}</div>`;
-  bindNewsletter();
+  ${libraryCta()}</div>`;
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
 function byline(kind, when){
@@ -295,8 +303,7 @@ function renderCollectionGuide(it, col, g){
   <section class="block"><h2>Sources</h2><ul class="ticks">${g.sources.map(s=>`<li><a href="${s.url}" rel="noopener nofollow">${esc(s.label)}</a></li>`).join("")}</ul></section>
   <section class="block" id="journal"><h2>Deeper reading from the journal</h2><div class="grid3">${relatedPostsForCollection(it,3).map(blogCard).join("")}</div></section>
   <section class="block"><h2>Connected disciplines</h2><div class="grid">${rel.map(catCard).join("")}</div></section>
-  ${newsletter()}</div>`;
-  bindNewsletter();
+  ${libraryCta()}</div>`;
 }
 
 function renderCaseIndex(){
@@ -331,8 +338,7 @@ function renderBlogPost(slug){
   ${(b.body || []).map((p,i)=>`<section class="block"><p>${esc(p)}</p></section>`).join("")}
   ${b.takeaway ? `<div class="answer"><b>Takeaway:</b> ${esc(b.takeaway)}</div>` : ""}
   <section class="block"><h2>More ${b.tag.toLowerCase()} reading</h2><div class="grid3">${relatedPostsFor(pillar,3).filter(x=>x.slug!==b.slug).slice(0,3).map(blogCard).join("")}</div></section>
-  <section class="block"><h2>Related reading</h2><div class="chips">${CATEGORIES.slice(0,4).map(c=>`<a class="chiplink" href="/${c.slug}/">${c.title}</a>`).join("")}</div></section>${newsletter()}</div>`;
-  bindNewsletter();
+  <section class="block"><h2>Related reading</h2><div class="chips">${CATEGORIES.slice(0,4).map(c=>`<a class="chiplink" href="/${c.slug}/">${c.title}</a>`).join("")}</div></section>${libraryCta()}</div>`;
 }
 
 function searchAll(q){
@@ -427,7 +433,7 @@ Retention __% (email, onboarding, loyalty; judge on revenue per contact)
 Brand/content __% (compounding; judge on 6–12 month windows)
 Testing reserve 5–10% (new loops only; pre-agreed kill criteria)
 Reallocation review date:`]];
-  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:"/"},{name:"Resources"}])}<h1>Templates &amp; resources</h1><p class="lede">Copy any template into your docs and use it today. Each prints cleanly.</p><div class="grid">${items.map(([t,d,tpl],i)=>`<div class="card"><span class="card-num">T0${i+1}</span><h3>${t}</h3><p>${d}</p><div style="display:flex;gap:8px"><button class="btn" data-copy="${i}">Copy text</button><button class="btn ghost" onclick="window.print()">Print / PDF</button></div></div>`).join("")}</div>${newsletter()}</div>`;
+  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:"/"},{name:"Resources"}])}<h1>Templates &amp; resources</h1><p class="lede">Copy any template into your docs and use it today. Each prints cleanly.</p><div class="grid">${items.map(([t,d,tpl],i)=>`<div class="card"><span class="card-num">T0${i+1}</span><h3>${t}</h3><p>${d}</p><div style="display:flex;gap:8px"><button class="btn" data-copy="${i}">Copy text</button><button class="btn ghost" onclick="window.print()">Print / PDF</button></div></div>`).join("")}</div>${libraryCta()}</div>`;
   if (!isBrowser) return;
   app.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click", async ()=>{
     const txt = items[+b.dataset.copy][2];
@@ -435,7 +441,6 @@ Reallocation review date:`]];
     catch { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); b.textContent = "Copied ✓"; }
     setTimeout(()=>b.textContent="Copy text", 1600);
   }));
-  bindNewsletter();
 }
 function renderAdmin(){
   setSEO({ title:"Admin — MarketersGuide.org", path:"/admin/", description:"Add or edit knowledge pages stored locally (demo CMS workflow).", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Admin",path:"/admin/"}]) });
@@ -470,11 +475,11 @@ function renderAbout(){
   <p class="eyebrow">Trust</p><h1>How this library is written</h1>
   <p class="lede">Reference guides, not hot takes. Every page shows its job, its limits, and where to verify.</p>
   ${byline("Editorial standard", "Effective " + LIBRARY_EDITION)}
-  <section class="block"><h2>Who writes it</h2><p>Pages are written by the Marketers Guide editorial team — practitioners who run audits, budgets and experiments — and reviewed against the 12-rule <a href="/seo/">SEO doctrine</a> the library teaches. Named author bios ship with the next release; until then, provenance is stated on every page (library edition, sources, limits) instead of implied by a name.</p></section>
+  <section class="block"><h2>Who writes it</h2><p>Pages are prepared by the Marketers Guide editorial team under a documented editorial standard. Flagship guides carry an organisation-level byline, the library edition and cited sources. The <a href="/seo/">SEO discipline</a> includes a 12-rule doctrine for search quality; subject pages are judged against their own evidence and stated limits.</p></section>
   <section class="block"><h2>How a guide is built</h2><ol class="steps"><li><b>Define the job.</b> One intent per page, checked against the SERP before writing.</li><li><b>Write to the procedure.</b> Definition, method, worked example with numbers, mistakes, FAQs — no filler sections.</li><li><b>Verify claims.</b> Official docs and standards linked as further reading; numbers shown with windows and workings.</li><li><b>Review for limits.</b> Every guide states where it does not apply. Frameworks chained, not worshipped.</li></ol></section>
   <section class="block"><h2>Money and measurement topics</h2><p>CAC, ROI, ROAS and attribution pages show formulas with numerators, windows and baseline warnings. They recommend triangulation (last-click for direction, cohorts for pattern, incrementality for causality) and never present a single metric as truth. No affiliate placements: tool pages score by job and total cost, and say what to skip.</p></section>
   <section class="block"><h2>Dates and updates</h2><p>The library was written in ${LIBRARY_EDITION}. There are no invented per-page publish dates. When a page is substantively refreshed, its byline carries the review month. Thinnest top-traffic pages get refreshed first by measurement, not by calendar.</p></section>
-  <section class="block"><h2>Contact and corrections</h2><p>Found an error or a stale claim? Use <a href="/admin/">Contribute via the admin</a> to submit a correction with a source — corrections with evidence are prioritised.</p></section></div>`;
+  <section class="block"><h2>Corrections and updates</h2><p>Guides link to their sources so consequential claims can be checked directly. When evidence, platform documentation or measurement guidance changes, the affected page is reviewed and its byline records the review edition.</p></section></div>`;
 }
 function render404(){
   setSEO({ title:"Page not found — MarketersGuide.org", path:"/404/", description:"The page you requested does not exist. Search the library or browse the sitemap.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Not found",path:"/404/"}]) });
@@ -554,7 +559,7 @@ function route(force=false){
   const pathname = location.pathname.replace(/\/+$/, "") + "/";
   const canonicalPath = new URL(document.querySelector('link[rel="canonical"]')?.href || "", DOMAIN).pathname.replace(/\/+$/, "") + "/";
   const dynamic = force || legacyRedirect || !app.dataset.prerendered || ["/", "/search/", "/resources/", "/admin/"].includes(pathname) || canonicalPath !== pathname;
-  if (!dynamic){ bindNewsletter(); return; }
+  if (!dynamic) return;
   renderPath(pathname + location.search);
 }
 if (isBrowser){
