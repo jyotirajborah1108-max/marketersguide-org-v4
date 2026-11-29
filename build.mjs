@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { renderStaticPage } from "./src/app.js";
 import { CATEGORIES, INDUSTRIES, BUSINESS_TYPES, CAREERS, CASE_STUDIES, BLOG_POSTS, slugify } from "./src/data.js";
 import { LIBRARY_POSTS } from "./src/library-posts.js";
@@ -9,6 +10,7 @@ import { GUIDES } from "./src/guides.js";
 const root = path.dirname(fileURLToPath(import.meta.url));
 const domain = "https://marketersguide.org";
 const ogImage = "https://user.uploads.dev/file/88e5e75d925699792209fc3c3937100f.jpg";
+const appVersion = createHash("sha256").update(await readFile(path.join(root, "src", "app.js"))).digest("hex").slice(0, 12);
 const template = await readFile(path.join(root, "index.html"), "utf8");
 const posts = [...BLOG_POSTS, ...LIBRARY_POSTS.filter(post => !BLOG_POSTS.some(item => item.slug === post.slug))];
 const routes = [];
@@ -59,6 +61,7 @@ function pageHtml(page, noindex){
 
   const head = template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(page.seo.title)}</title>`)
+    .replace(/<script type="module" src="\/src\/app\.js(?:\?[^"]*)?"><\/script>/, `<script type="module" src="/src/app.js?v=${appVersion}"></script>`)
     .replace(/<link rel="canonical"[^>]*>\s*/gi, "")
     .replace(/<meta\s+(?:name|property)="(?:og:[^"]+|twitter:[^"]+|robots)"[^>]*>\s*/gi, "")
     .replace(/<script type="application\/ld\+json" id="jsonld">[\s\S]*?<\/script>\s*/gi, "")
