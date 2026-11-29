@@ -155,6 +155,17 @@ function featTopic(c,t){
   return `<a class="card" href="/${c.slug}/${slugify(t)}/"><h3>${t}</h3><p>${directAnswer(t,c).slice(0,140)}…</p><span class="card-meta">Read guide →</span></a>`;
 }
 
+function sectionsWithIds(sections){
+  const used = new Set();
+  return sections.map(section => {
+    const base = `sec-${slugify(section.h).slice(0,24)}`;
+    let id = base;
+    let suffix = 2;
+    while (used.has(id)) id = `${base}-${suffix++}`;
+    used.add(id);
+    return { ...section, id };
+  });
+}
 function renderTopic(catSlug, topicSlug){
   const idx = topicIndex(); const e = idx.get(catSlug + "/" + topicSlug);
   if (!e) return render404();
@@ -162,6 +173,7 @@ function renderTopic(catSlug, topicSlug){
   const meta = topicMeta(t,c);
   const body = custom?.body;
   const g = body ? null : getGuide(c.slug, slugify(t));
+  const sections = g ? sectionsWithIds([...g.sections, ...(g.deep||[])]) : [];
   const concepts = g ? [] : keyConcepts(t), steps = g ? [] : stepsFor(t), exs = g ? [] : examplesFor(t,c), errs = g ? [] : mistakesFor(t);
   const faqs = g ? [...g.faqs, ...(g.faqs_extra || [])] : faqsFor(t,c);
   const rel = relatedTopics(t,c,CATEGORIES);
@@ -179,12 +191,11 @@ function renderTopic(catSlug, topicSlug){
   ${byline(kind, when)}
   <div class="answer"><b>In brief:</b> ${body ? esc(body).split("\n")[0] : g ? esc(g.intro[0]) : directAnswer(t,c)}</div>
   ${g ? "" : `<p class="opener">${openerFor(t)}</p>`}
-  <nav class="toc" aria-label="Table of contents"><b>Contents</b> · ${g ? g.sections.map(s=>`<a href="#sec-${slugify(s.h).slice(0,24)}">${esc(s.h)}</a>`).join(" · ") + ((g.deep||[]).map(s=>` · <a href="#sec-${slugify(s.h).slice(0,24)}">${esc(s.h)}</a>`).join("")) + ' · <a href="#howto">Method</a>' + (g.examples ? ' · <a href="#examples">Examples</a>' : '') + (g.toolkit ? ' · <a href="#toolkit">Toolkit</a>' : '') + ' · <a href="#mistakes">Mistakes</a>' : '<a href="#what">What it is</a> · <a href="#concepts">Key concepts</a> · <a href="#howto">How to apply it</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a>'} · <a href="#faqs">FAQs</a> · <a href="#read">Further reading</a></nav>
+  <nav class="toc" aria-label="Table of contents"><b>Contents</b> · ${g ? sections.map(s=>`<a href="#${s.id}">${esc(s.h)}</a>`).join(" · ") + ' · <a href="#howto">Method</a>' + (g.examples ? ' · <a href="#examples">Examples</a>' : '') + (g.toolkit ? ' · <a href="#toolkit">Toolkit</a>' : '') + ' · <a href="#mistakes">Mistakes</a>' : '<a href="#what">What it is</a> · <a href="#concepts">Key concepts</a> · <a href="#howto">How to apply it</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a>'} · <a href="#faqs">FAQs</a> · <a href="#read">Further reading</a></nav>
   ${body ? `<section class="block"><div class="prose">${esc(body).replace(/\n/g,"<br>")}</div></section>` : g ? `
   ${g.intro.slice(1).map(p=>`<p>${esc(p)}</p>`).join("")}
   ${g.keyPoints ? `<div class="answer"><b>Key takeaways</b><ul>${g.keyPoints.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
-  ${g.sections.map(s=>`<section class="block" id="sec-${slugify(s.h).slice(0,24)}"><h2>${esc(s.h)}</h2><p>${esc(s.body)}</p></section>`).join("")}
-  ${(g.deep||[]).map(s=>`<section class="block" id="sec-${slugify(s.h).slice(0,24)}"><h2>${esc(s.h)}</h2><p>${esc(s.body)}</p></section>`).join("")}
+  ${sections.map(s=>`<section class="block" id="${s.id}"><h2>${esc(s.h)}</h2><p>${esc(s.body)}</p></section>`).join("")}
   <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps">${g.steps.map(([k,v])=>`<li><b>${esc(k)}.</b> ${esc(v)}</li>`).join("")}</ol></section>
   ${g.examples ? `<section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3><p>${esc(x.body)}</p>`).join("")}</section>` : ""}
   ${g.toolkit ? `<section class="block" id="toolkit"><h2>Toolkit and templates</h2><ul class="ticks">${g.toolkit.map(([k,v])=>`<li><b>${esc(k)}.</b> ${esc(v)}</li>`).join("")}</ul></section>` : ""}
@@ -261,6 +272,7 @@ function relatedPostsForCollection(it, n=3){
   return [...BLOG_POSTS].sort((a,b)=>score(b)-score(a)).slice(0,n);
 }
 function renderCollectionGuide(it, col, g){
+  const sections = sectionsWithIds(g.sections);
   const rel = CATEGORIES.slice(0,4);
   const words = [...g.intro, ...g.sections.map(s=>s.body)].join(" ").split(" ").length + 400;
   setSEO({ title:`${it.title} — Complete Guide | MarketersGuide.org`, path:`/${it.slug}/`,
@@ -274,8 +286,8 @@ function renderCollectionGuide(it, col, g){
   ${byline("In-depth industry guide", "Written " + LIBRARY_EDITION + " · " + words + " words")}
   <div class="answer"><b>In brief:</b> ${esc(g.intro[0])}</div>
   <p>${esc(g.intro[1])}</p>
-  <nav class="toc" aria-label="Table of contents"><b>Contents</b> · ${g.sections.map(s=>`<a href="#sec-${slugify(s.h).slice(0,24)}">${esc(s.h)}</a>`).join(" · ")} · <a href="#howto">Method</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a> · <a href="#faqs">FAQs</a></nav>
-  ${g.sections.map(s=>`<section class="block" id="sec-${slugify(s.h).slice(0,24)}"><h2>${esc(s.h)}</h2><p>${esc(s.body)}</p></section>`).join("")}
+  <nav class="toc" aria-label="Table of contents"><b>Contents</b> · ${sections.map(s=>`<a href="#${s.id}">${esc(s.h)}</a>`).join(" · ")} · <a href="#howto">Method</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a> · <a href="#faqs">FAQs</a></nav>
+  ${sections.map(s=>`<section class="block" id="${s.id}"><h2>${esc(s.h)}</h2><p>${esc(s.body)}</p></section>`).join("")}
   <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps">${g.steps.map(([k,v])=>`<li><b>${esc(k)}.</b> ${esc(v)}</li>`).join("")}</ol></section>
   <section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3><p>${esc(x.body)}</p>`).join("")}</section>
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn">${g.mistakes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
