@@ -252,7 +252,7 @@ function renderCollection(a, b){
       const g = COLLECTION_GUIDES[it.slug];
       if (g) return renderCollectionGuide(it, col, g);
       const rel = CATEGORIES.slice(0,4);
-      setSEO({ title:`${it.title} — Complete Guide | MarketersGuide.org`, path:`/${it.slug}/`, description:`${it.description} Strategy, channels, tactics and measurement for ${it.title.toLowerCase()}.`, jsonLd: crumbLd([{name:"Home",path:"/"},{name:it.title,path:`/${it.slug}/`}]) });
+      setSEO({ title:`${it.title} — Complete Guide | MarketersGuide.org`, path:`/${it.slug}/`, description:`${it.description} Strategy, channels, tactics and measurement for ${it.title}.`, jsonLd: crumbLd([{name:"Home",path:"/"},{name:it.title,path:`/${it.slug}/`}]) });
       app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"/"},{name:col.parent},{name:it.title}])}
       <p class="eyebrow">${col.kind}</p><h1>${it.title}</h1><div class="answer"><b>In brief:</b> ${it.description}</div>
       <section class="block"><h2>Strategy for ${it.title.toLowerCase()}</h2><ol class="steps">
@@ -284,7 +284,7 @@ function renderCollectionGuide(it, col, g){
   const rel = CATEGORIES.slice(0,4);
   const words = [...g.intro, ...g.sections.map(s=>s.body)].join(" ").split(" ").length + 400;
   setSEO({ title:`${it.title} — Complete Guide | MarketersGuide.org`, path:`/${it.slug}/`,
-    description:`${it.description} Strategy, channels, tactics and measurement for ${it.title.toLowerCase()}.`,
+    description:`${it.description} Strategy, channels, tactics and measurement for ${it.title}.`,
     jsonLd:[...crumbLd([{name:"Home",path:"/"},{name:col.parent,path:"/sitemap/"},{name:it.title,path:`/${it.slug}/`}])
       .map(x=>x),
       {"@context":"https://schema.org","@type":"Article",headline:it.title,author:{"@type":"Organization",name:"Marketers Guide"},about:col.kind},
