@@ -11,7 +11,7 @@ function relatedPostsFor(catSlug, n=3){
   const rest = BLOG_POSTS.filter(p => pillarOfPost(p) !== catSlug);
   return [...primary, ...rest].slice(0, n);
 }
-import { directAnswer, keyConcepts, stepsFor, examplesFor, mistakesFor, faqsFor, openerFor, topicMeta, relatedTopics, LIBRARY_EDITION, authorityLinks } from "./content.js";
+import { directAnswer, keyConcepts, stepsFor, examplesFor, mistakesFor, faqsFor, openerFor, topicMeta, relatedTopics, topicMapFor, clusterOf, LIBRARY_EDITION, authorityLinks } from "./content.js";
 import { getGuide } from "./guides.js";
 
 const isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
@@ -150,8 +150,9 @@ function renderCategory(slug){
   app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:c.title}])}
   <p class="eyebrow">Discipline ${c.num} of 15</p><h1>${c.title}</h1>
   <p class="lede">${c.description}</p><p>${c.overview}</p>
-  <div class="toc"><b>On this page</b> · <a href="#guides">All ${c.topics.length} guides</a> · <a href="#featured">Featured</a> · <a href="#faqx">FAQs</a> · <a href="#next">Keep learning</a></div>
+  <div class="toc"><b>On this page</b> · <a href="#guides">All ${c.topics.length} guides</a>${topicMapFor(c.slug) ? ' · <a href="#topical-map">Topical map</a>' : ''} · <a href="#featured">Featured</a> · <a href="#faqx">FAQs</a> · <a href="#next">Keep learning</a></div>
   <section class="block" id="guides"><h2>All ${c.title} guides</h2><div class="chips big">${c.topics.map(t=>topicLink(c,t)).join("")}</div></section>
+  ${topicMapSection(c)}
   <section class="block" id="featured"><div class="sechead"><h2>Featured guides</h2></div><div class="grid3">${c.topics.slice(0,3).map(t=>featTopic(c,t)).join("")}</div></section>
   <section class="block"><h2>How to use this discipline</h2><ol class="steps"><li><b>Read the overviews first</b> — the first three guides define the vocabulary everything else assumes.</li><li><b>Go deep on one problem</b> — pick the guide matching your current task, apply its steps, then return.</li><li><b>Connect sideways</b> — each guide links to the ${rel.title} discipline and other neighbours where ideas overlap.</li></ol></section>
   <section class="block" id="faqs"><h2 id="faqx">Frequently asked questions</h2><div class="faqs">
@@ -165,6 +166,35 @@ function renderCategory(slug){
 }
 function featTopic(c,t){
   return `<a class="card" href="${LINK}/${c.slug}/${slugify(t)}/"><h3>${t}</h3><p>${directAnswer(t,c).slice(0,140)}…</p><span class="card-meta">Read guide →</span></a>`;
+}
+function topicMapSection(c){
+  const m = topicMapFor(c.slug); if (!m) return "";
+  const titleOf = (s)=> c.topics.find(x=>slugify(x)===s) || s;
+  return `<section class="block" id="topical-map"><div class="sechead"><h2>Topical map: how this discipline fits together</h2></div>
+  <p>Start at the pillar — <a href="${LINK}/${c.slug}/${m.pillar}/">${titleOf(m.pillar)}</a> — then work through one cluster at a time. Every guide links up to its cluster hub and back to the pillar, so the thread never breaks.</p>
+  <div class="grid">${m.clusters.map(cl=>`<div class="card"><span class="card-num">Cluster</span><h3>${cl.name}</h3><p>${cl.blurb}</p><p><b>Hub:</b> <a href="${LINK}/${c.slug}/${cl.hub}/">${titleOf(cl.hub)}</a></p><div class="chips">${cl.spokes.map(s=>topicLink(c,titleOf(s))).join("")}</div></div>`).join("")}</div>
+  <p class="tiny">Suggested learning path: ${m.path.map((s,i)=>`<a href="${LINK}/${c.slug}/${s}/">${i+1}. ${titleOf(s)}</a>`).join(" → ")}</p></section>`;
+}
+function clusterBox(c,t){
+  const slug = slugify(t);
+  const info = clusterOf(c.slug, slug);
+  if (!info) return "";
+  const m = info.map;
+  const titleOf = (s)=> c.topics.find(x=>slugify(x)===s) || s;
+  const pos = m.path.indexOf(slug);
+  const prev = pos > 0 ? m.path[pos-1] : null;
+  const next = (pos >= 0 && pos < m.path.length-1) ? m.path[pos+1] : null;
+  const crumb = info.isPillar
+    ? `<b>${t}</b> is the pillar of ${c.title} — every cluster below links back here.`
+    : info.cluster
+      ? `Part of the <b>${info.cluster.name}</b> cluster · hub: <a href="${LINK}/${c.slug}/${info.cluster.hub}/">${titleOf(info.cluster.hub)}</a> · pillar: <a href="${LINK}/${c.slug}/${m.pillar}/">${titleOf(m.pillar)}</a>`
+      : `Pillar: <a href="${LINK}/${c.slug}/${m.pillar}/">${titleOf(m.pillar)}</a>`;
+  const sibs = info.cluster ? [info.cluster.hub, ...info.cluster.spokes].filter(s=>s!==slug) : [];
+  return `<div class="answer" id="cluster"><b>Topic cluster</b><br>${crumb}`
+    + (sibs.length ? `<br><span class="tiny">Same cluster: </span>${sibs.map(s=>`<a href="${LINK}/${c.slug}/${s}/">${titleOf(s)}</a>`).join(" · ")}` : "")
+    + (info.cluster && info.cluster.bridge ? `<br><span class="tiny">Bridge: </span><a href="${LINK}${info.cluster.bridge.href}">${info.cluster.bridge.label}</a>` : "")
+    + (pos >= 0 ? `<br><span class="tiny">Fundamentals path — step ${pos+1} of ${m.path.length}: ${prev ? `<a href="${LINK}/${c.slug}/${prev}/">← ${titleOf(prev)}</a>` : "start"} · ${next ? `<a href="${LINK}/${c.slug}/${next}/">${titleOf(next)} →</a>` : "end"}</span>` : "")
+    + `</div>`;
 }
 
 function sectionsWithIds(sections){
@@ -204,6 +234,7 @@ function renderTopic(catSlug, topicSlug){
   <div class="answer"><b>In brief:</b> ${body ? esc(body).split("\n")[0] : g ? esc(g.intro[0]) : directAnswer(t,c)}</div>
   ${g ? "" : `<p class="opener">${openerFor(t)}</p>`}
   <nav class="toc" aria-label="Table of contents"><b>Contents</b> · ${g ? sections.map(s=>`<a href="#${s.id}">${esc(s.h)}</a>`).join(" · ") + ' · <a href="#howto">Method</a>' + (g.examples ? ' · <a href="#examples">Examples</a>' : '') + (g.toolkit ? ' · <a href="#toolkit">Toolkit</a>' : '') + ' · <a href="#mistakes">Mistakes</a>' : '<a href="#what">What it is</a> · <a href="#concepts">Key concepts</a> · <a href="#howto">How to apply it</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a>'} · <a href="#faqs">FAQs</a> · <a href="#read">Further reading</a></nav>
+  ${clusterBox(c,t)}
   ${body ? `<section class="block"><div class="prose">${esc(body).replace(/\n/g,"<br>")}</div></section>` : g ? `
   ${g.intro.slice(1).map(p=>`<p>${rich(p)}</p>`).join("")}
   ${g.keyPoints ? `<div class="answer"><b>Key takeaways</b><ul>${g.keyPoints.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}

@@ -166,7 +166,401 @@ export function topicMeta(topic, category){
   };
 }
 
+export const TOPICAL_MAPS = {
+  "marketing-fundamentals": {
+    pillar: "what-is-marketing",
+    clusters: [
+      { id:"why-it-matters", name:"Why marketing matters", hub:"importance-of-marketing",
+        spokes:["scope-of-marketing","objectives-of-marketing"],
+        blurb:"The case for marketing: why it matters, what it covers, and what it must achieve.",
+        bridge:{ href:"/marketing-strategy/", label:"Marketing Strategy & Planning — turn importance into a resourced plan" } },
+      { id:"core-ideas", name:"Core concepts & principles", hub:"marketing-concepts",
+        spokes:["principles-of-marketing"],
+        blurb:"The ideas everything else assumes: concepts first, then the principles behind them.",
+        bridge:{ href:"/marketing-frameworks/", label:"Frameworks & Theories — the models that organise these ideas" } },
+      { id:"the-mix", name:"The marketing mix", hub:"marketing-mix-4ps",
+        spokes:["7ps-of-marketing","4cs-of-marketing"],
+        blurb:"The mix from both sides: the 4Ps you control, the 7Ps extension, and the 4Cs buyer's view.",
+        bridge:{ href:"/marketing-frameworks/4ps-of-marketing/", label:"4Ps as a diagnostic framework — score each P and find the constraint" } },
+      { id:"how-it-runs", name:"How marketing is run", hub:"marketing-management",
+        spokes:["marketing-process","marketing-functions"],
+        blurb:"From plan to operation: management, the process it follows, and the functions it performs.",
+        bridge:{ href:"/marketing-analytics/", label:"Analytics & Measurement — prove each function works" } },
+      { id:"eras-channels", name:"Eras & channels", hub:"traditional-marketing",
+        spokes:["modern-marketing","direct-marketing","integrated-marketing-communications"],
+        blurb:"How marketing changed: traditional roots, the modern shift, direct response, and joining it all up.",
+        bridge:{ href:"/digital-marketing/", label:"Digital Marketing — where modern and direct marketing live now" } },
+      { id:"who-you-serve", name:"Who you serve", hub:"types-of-marketing",
+        spokes:["b2b-marketing","b2c-marketing","relationship-marketing"],
+        blurb:"One discipline, different buyers: the landscape of types, then business, consumer and relationship depth.",
+        bridge:{ href:"/market-research/", label:"Research & Behaviour — know each audience before you serve it" } }
+    ],
+    path:["what-is-marketing","importance-of-marketing","scope-of-marketing","objectives-of-marketing","marketing-concepts","principles-of-marketing","marketing-mix-4ps","7ps-of-marketing","4cs-of-marketing","marketing-management","marketing-process","marketing-functions","types-of-marketing","traditional-marketing","modern-marketing","direct-marketing","integrated-marketing-communications","b2b-marketing","b2c-marketing","relationship-marketing"]
+  },
+  "marketing-strategy": {
+    pillar: "marketing-strategy",
+    clusters: [
+      { id:"plans-goals", name:"Plans, goals & budgets", hub:"marketing-plan",
+        spokes:["marketing-planning","marketing-objectives","marketing-goals","marketing-budget"],
+        blurb:"Turn strategy into an operating document: plans, objectives, goals and the budget behind them.",
+        bridge:{ href:"/marketing-analytics/", label:"Analytics & Measurement — track the plan against numbers" } },
+      { id:"entering-markets", name:"Entering markets", hub:"go-to-market-strategy",
+        spokes:["market-entry-strategy","small-business-marketing-strategy"],
+        blurb:"How to enter: go-to-market motions, entry strategy, and the small-business variant.",
+        bridge:{ href:"/market-research/", label:"Research & Behaviour — size the market before you enter" } },
+      { id:"compete-audit", name:"Competing & auditing", hub:"competitive-marketing-strategy",
+        spokes:["marketing-strategy-examples","marketing-audit"],
+        blurb:"Outplay rivals and check yourself: competitive strategy, real examples, and the full audit.",
+        bridge:{ href:"/market-research/", label:"Research & Behaviour — competitor evidence for the audit" } },
+      { id:"acquire-retain", name:"Acquisition & retention", hub:"customer-acquisition-strategy",
+        spokes:["customer-retention-strategy","marketing-campaign-strategy","product-marketing-strategy"],
+        blurb:"Win and keep: acquisition, retention, campaigns and product-led growth.",
+        bridge:{ href:"/sales-conversion/", label:"Sales & Conversion — where acquisition strategy becomes pipeline" } }
+    ],
+    path:["marketing-strategy","marketing-plan","marketing-planning","marketing-objectives","marketing-goals","marketing-budget","marketing-audit","competitive-marketing-strategy","marketing-strategy-examples","go-to-market-strategy","market-entry-strategy","small-business-marketing-strategy","customer-acquisition-strategy","customer-retention-strategy","marketing-campaign-strategy","product-marketing-strategy"]
+  },
+  "market-research": {
+    pillar: "market-research",
+    clusters: [
+      { id:"methods", name:"Research methods", hub:"marketing-research-methods",
+        spokes:["primary-market-research","secondary-market-research","market-analysis"],
+        blurb:"How evidence is made: research methods, primary and secondary work, and market analysis.",
+        bridge:{ href:"/marketing-analytics/", label:"Analytics & Measurement — from research data to live metrics" } },
+      { id:"segmentation", name:"Segmentation & targeting", hub:"market-segmentation",
+        spokes:["target-audience","target-market","buyer-persona","customer-profiling"],
+        blurb:"Who exactly: segmentation, audiences, markets, personas and profiling.",
+        bridge:{ href:"/marketing-strategy/", label:"Strategy & Planning — target segments you can actually win" } },
+      { id:"behaviour", name:"Buyer behaviour", hub:"consumer-behaviour",
+        spokes:["customer-behaviour","customer-needs","purchase-decision-process","consumer-psychology"],
+        blurb:"Why people buy: behaviour, needs, decision process and the psychology behind it.",
+        bridge:{ href:"/content-marketing/", label:"Content & Copy — messages that match how buyers decide" } },
+      { id:"journey", name:"Journey & experience", hub:"customer-journey",
+        spokes:["customer-experience","customer-satisfaction"],
+        blurb:"The trip after the decision: journeys, experience and satisfaction.",
+        bridge:{ href:"/sales-conversion/", label:"Sales & Conversion — journeys that end in revenue" } },
+      { id:"intel", name:"Competitive intelligence", hub:"competitor-analysis",
+        spokes:["competitive-intelligence"],
+        blurb:"Know the other side: competitor analysis and ongoing intelligence.",
+        bridge:{ href:"/marketing-strategy/", label:"Strategy & Planning — turn intel into positioning" } }
+    ],
+    path:["market-research","market-analysis","marketing-research-methods","primary-market-research","secondary-market-research","market-segmentation","target-audience","target-market","buyer-persona","customer-profiling","consumer-behaviour","customer-behaviour","customer-needs","purchase-decision-process","consumer-psychology","customer-journey","customer-experience","customer-satisfaction","competitor-analysis","competitive-intelligence"]
+  },
+  "digital-marketing": {
+    pillar: "digital-marketing",
+    clusters: [
+      { id:"start", name:"Start here", hub:"digital-marketing-for-beginners",
+        spokes:["types-of-digital-marketing","online-marketing","internet-marketing"],
+        blurb:"The map of the territory: types, online and internet marketing for newcomers.",
+        bridge:{ href:"/marketing-fundamentals/", label:"Marketing Fundamentals — the first principles underneath" } },
+      { id:"strategy", name:"Digital strategy", hub:"digital-marketing-strategy",
+        spokes:["digital-marketing-channels","digital-marketing-techniques","digital-marketing-campaigns"],
+        blurb:"Choose and run: strategy, channels, techniques and campaigns.",
+        bridge:{ href:"/marketing-strategy/", label:"Strategy & Planning — channel choices inside the bigger plan" } },
+      { id:"small-biz", name:"Small business digital", hub:"digital-marketing-for-small-businesses",
+        spokes:["digital-marketing-examples","digital-marketing-trends"],
+        blurb:"Small budgets, real examples: the small-business playbook, examples and trends.",
+        bridge:{ href:"/social-media-marketing/", label:"Social Media — the cheapest reach a small business can buy" } },
+      { id:"measure", name:"Measure & tool up", hub:"digital-marketing-analytics",
+        spokes:["digital-marketing-tools"],
+        blurb:"Prove it and stack it: analytics plus the tools that do the work.",
+        bridge:{ href:"/marketing-analytics/", label:"Analytics & Measurement — the full measurement discipline" } }
+    ],
+    path:["digital-marketing","digital-marketing-for-beginners","types-of-digital-marketing","online-marketing","internet-marketing","digital-marketing-strategy","digital-marketing-channels","digital-marketing-techniques","digital-marketing-campaigns","digital-marketing-for-small-businesses","digital-marketing-examples","digital-marketing-trends","digital-marketing-tools","digital-marketing-analytics"]
+  },
+  "seo": {
+    pillar: "what-is-seo",
+    clusters: [
+      { id:"research", name:"Keyword research & intent", hub:"keyword-research",
+        spokes:["keyword-clustering","keyword-difficulty","search-intent"],
+        blurb:"Know what to target: research, clustering, difficulty and intent.",
+        bridge:{ href:"/market-research/", label:"Research & Behaviour — keyword data is market research" } },
+      { id:"onpage", name:"On-page & content", hub:"on-page-seo",
+        spokes:["content-optimisation","internal-linking","topical-authority"],
+        blurb:"Win on the page: on-page factors, content optimisation, internal links and topical authority.",
+        bridge:{ href:"/content-marketing/", label:"Content & Copy — optimisation needs something worth optimising" } },
+      { id:"offpage", name:"Off-page & links", hub:"off-page-seo",
+        spokes:["link-building","backlinks"],
+        blurb:"Win off the page: off-page signals, link building and backlinks.",
+        bridge:{ href:"/digital-marketing/", label:"Digital Marketing — links come from real promotion" } },
+      { id:"technical", name:"Technical SEO", hub:"technical-seo",
+        spokes:["google-search-console","google-ranking-factors"],
+        blurb:"Be crawlable: technical health, Search Console and ranking factors.",
+        bridge:{ href:"/martech-ai/", label:"Martech & AI — tooling for technical scale" } },
+      { id:"local", name:"Local, international & ecommerce", hub:"local-seo",
+        spokes:["international-seo","ecommerce-seo"],
+        blurb:"SEO with a place and a price tag: local, international and ecommerce variants.",
+        bridge:{ href:"/social-media-marketing/", label:"Social Media — reviews and local presence that lift local rank" } },
+      { id:"types", name:"Types, strategy & audit", hub:"types-of-seo",
+        spokes:["seo-strategy","seo-audit","seo-tools"],
+        blurb:"Run the whole thing: types of SEO, strategy, audits and the tool stack.",
+        bridge:{ href:"/marketing-strategy/", label:"Strategy & Planning — SEO inside the resourced plan" } }
+    ],
+    path:["what-is-seo","types-of-seo","seo-strategy","seo-audit","seo-tools","keyword-research","keyword-clustering","keyword-difficulty","search-intent","on-page-seo","content-optimisation","internal-linking","topical-authority","off-page-seo","link-building","backlinks","technical-seo","google-search-console","google-ranking-factors","local-seo","international-seo","ecommerce-seo"]
+  },
+  "ppc": {
+    pillar: "search-engine-marketing",
+    clusters: [
+      { id:"core", name:"Paid search core", hub:"ppc-marketing",
+        spokes:["pay-per-click-advertising","paid-search-vs-organic-search"],
+        blurb:"The model: PPC, pay-per-click, and when paid beats organic (and when it doesn't).",
+        bridge:{ href:"/seo/", label:"SEO — the organic half of the search decision" } },
+      { id:"google", name:"Google & formats", hub:"google-ads",
+        spokes:["google-search-ads","shopping-ads","display-advertising"],
+        blurb:"Where ads run: Google Ads, search, shopping and display formats.",
+        bridge:{ href:"/sales-conversion/", label:"Sales & Conversion — traffic is only worth its conversion rate" } },
+      { id:"bidding", name:"Bidding & cost control", hub:"keyword-bidding",
+        spokes:["quality-score","cost-per-click","cost-per-acquisition"],
+        blurb:"Pay less per result: bidding, Quality Score, CPC and CPA control.",
+        bridge:{ href:"/marketing-analytics/", label:"Analytics & Measurement — costs mean nothing without revenue data" } },
+      { id:"management", name:"Campaign management", hub:"ppc-campaign-management",
+        spokes:["conversion-tracking","remarketing","retargeting"],
+        blurb:"Run it well: campaign management, tracking, remarketing and retargeting.",
+        bridge:{ href:"/email-marketing/", label:"Email — nurture the audiences your ads already paid for" } }
+    ],
+    path:["search-engine-marketing","ppc-marketing","pay-per-click-advertising","paid-search-vs-organic-search","google-ads","google-search-ads","shopping-ads","display-advertising","keyword-bidding","quality-score","cost-per-click","cost-per-acquisition","ppc-campaign-management","conversion-tracking","remarketing","retargeting"]
+  },
+  "content-marketing": {
+    pillar: "content-marketing",
+    clusters: [
+      { id:"strategy", name:"Content strategy", hub:"content-marketing-strategy",
+        spokes:["content-strategy","content-marketing-funnel","content-planning","content-calendar"],
+        blurb:"Plan before you publish: strategy, funnel, planning and calendars.",
+        bridge:{ href:"/marketing-strategy/", label:"Strategy & Planning — content inside the bigger plan" } },
+      { id:"production", name:"Create & distribute", hub:"content-creation",
+        spokes:["content-distribution","content-repurposing","blogging","business-blogging","video-marketing"],
+        blurb:"Make and move: creation, distribution, repurposing, blogs and video.",
+        bridge:{ href:"/social-media-marketing/", label:"Social Media — distribution for everything you publish" } },
+      { id:"copy", name:"Copywriting", hub:"copywriting",
+        spokes:["marketing-copywriting","sales-copywriting","website-copywriting","seo-copywriting"],
+        blurb:"Words that convert: marketing, sales, website and SEO copywriting.",
+        bridge:{ href:"/sales-conversion/", label:"Sales & Conversion — copy measured in revenue" } },
+      { id:"craft", name:"Craft & proof", hub:"storytelling-in-marketing",
+        spokes:["content-marketing-examples","content-marketing-tools"],
+        blurb:"The finish: storytelling, real examples and the tool stack.",
+        bridge:{ href:"/seo/", label:"SEO — stories that also rank" } }
+    ],
+    path:["content-marketing","content-marketing-strategy","content-strategy","content-marketing-funnel","content-planning","content-calendar","content-creation","content-distribution","content-repurposing","blogging","business-blogging","video-marketing","copywriting","marketing-copywriting","sales-copywriting","website-copywriting","seo-copywriting","storytelling-in-marketing","content-marketing-examples","content-marketing-tools"]
+  },
+  "social-media-marketing": {
+    pillar: "social-media-marketing",
+    clusters: [
+      { id:"strategy", name:"Social strategy", hub:"social-media-strategy",
+        spokes:["social-media-management","social-media-content-calendar","social-media-analytics"],
+        blurb:"Run it like a channel: strategy, management, calendars and analytics.",
+        bridge:{ href:"/content-marketing/", label:"Content & Copy — calendars are empty without content" } },
+      { id:"paid", name:"Paid social", hub:"social-media-advertising",
+        spokes:["social-media-campaigns","social-media-engagement"],
+        blurb:"Pay for reach, earn the response: advertising, campaigns and engagement.",
+        bridge:{ href:"/advertising/", label:"Advertising — paid social inside paid media" } },
+      { id:"platforms", name:"Platform playbooks", hub:"facebook-marketing",
+        spokes:["instagram-marketing","linkedin-marketing","youtube-marketing","pinterest-marketing"],
+        blurb:"Native wins: Facebook, Instagram, LinkedIn, YouTube and Pinterest playbooks.",
+        bridge:{ href:"/branding/", label:"Branding — every platform presence is brand expression" } },
+      { id:"community", name:"Community & creators", hub:"community-marketing",
+        spokes:["influencer-marketing","user-generated-content","social-media-marketing-tools"],
+        blurb:"People carry it: community, influencers, UGC and the tool stack.",
+        bridge:{ href:"/email-marketing/", label:"Email — turn rented followers into an owned list" } }
+    ],
+    path:["social-media-marketing","social-media-strategy","social-media-management","social-media-content-calendar","social-media-analytics","social-media-advertising","social-media-campaigns","social-media-engagement","facebook-marketing","instagram-marketing","linkedin-marketing","youtube-marketing","pinterest-marketing","community-marketing","influencer-marketing","user-generated-content","social-media-marketing-tools"]
+  },
+  "email-marketing": {
+    pillar: "email-marketing",
+    clusters: [
+      { id:"strategy", name:"Email strategy", hub:"email-marketing-strategy",
+        spokes:["email-marketing-funnel","email-marketing-metrics","email-marketing-best-practices","email-marketing-examples"],
+        blurb:"Run email as a system: strategy, funnel, metrics, best practices and examples.",
+        bridge:{ href:"/marketing-strategy/", label:"Strategy & Planning — email inside the lifecycle plan" } },
+      { id:"list", name:"List & segmentation", hub:"email-list-building",
+        spokes:["newsletter-marketing","email-segmentation","email-personalisation"],
+        blurb:"The asset is the list: building, newsletters, segmentation and personalisation.",
+        bridge:{ href:"/content-marketing/", label:"Content & Copy — magnets worth trading an address for" } },
+      { id:"send", name:"Campaigns that land", hub:"email-campaigns",
+        spokes:["promotional-emails","email-subject-lines","email-deliverability"],
+        blurb:"Get opened and delivered: campaigns, promos, subject lines and deliverability.",
+        bridge:{ href:"/sales-conversion/", label:"Sales & Conversion — email measured in pipeline" } },
+      { id:"automation", name:"Automation", hub:"email-automation",
+        spokes:["welcome-email-series","drip-email-campaigns","email-marketing-software"],
+        blurb:"Sell while you sleep: automation, welcome series, drips and software.",
+        bridge:{ href:"/martech-ai/", label:"Martech & AI — the stack that powers automation" } }
+    ],
+    path:["email-marketing","email-marketing-strategy","email-marketing-funnel","email-marketing-metrics","email-marketing-best-practices","email-marketing-examples","email-list-building","newsletter-marketing","email-segmentation","email-personalisation","email-campaigns","promotional-emails","email-subject-lines","email-deliverability","email-automation","welcome-email-series","drip-email-campaigns","email-marketing-software"]
+  },
+  "branding": {
+    pillar: "branding",
+    clusters: [
+      { id:"strategy", name:"Brand strategy", hub:"brand-strategy",
+        spokes:["brand-positioning","brand-architecture","brand-management"],
+        blurb:"Decide what you mean: strategy, positioning, architecture and management.",
+        bridge:{ href:"/marketing-strategy/", label:"Strategy & Planning — brand strategy inside business strategy" } },
+      { id:"identity", name:"Identity & expression", hub:"brand-identity",
+        spokes:["brand-image","brand-personality","brand-storytelling","brand-guidelines"],
+        blurb:"Show it consistently: identity, image, personality, storytelling and guidelines.",
+        bridge:{ href:"/advertising/", label:"Advertising — identity expressed at scale" } },
+      { id:"equity", name:"Equity & awareness", hub:"brand-equity",
+        spokes:["brand-awareness","brand-recognition","brand-loyalty"],
+        blurb:"What meaning is worth: equity, awareness, recognition and loyalty.",
+        bridge:{ href:"/market-research/", label:"Research & Behaviour — awareness you measure, not assume" } },
+      { id:"value", name:"Value propositions", hub:"value-proposition",
+        spokes:["unique-selling-proposition","brand-differentiation"],
+        blurb:"Say why you: value propositions, USPs and differentiation.",
+        bridge:{ href:"/sales-conversion/", label:"Sales & Conversion — value that closes" } },
+      { id:"people", name:"People brands", hub:"personal-branding",
+        spokes:["corporate-branding","rebranding"],
+        blurb:"Brands with a face: personal, corporate and rebranding.",
+        bridge:{ href:"/social-media-marketing/", label:"Social Media — where personal brands are built daily" } }
+    ],
+    path:["branding","brand-strategy","brand-positioning","brand-architecture","brand-management","brand-identity","brand-image","brand-personality","brand-storytelling","brand-guidelines","brand-equity","brand-awareness","brand-recognition","brand-loyalty","value-proposition","unique-selling-proposition","brand-differentiation","personal-branding","corporate-branding","rebranding"]
+  },
+  "advertising": {
+    pillar: "advertising",
+    clusters: [
+      { id:"strategy", name:"Advertising strategy", hub:"advertising-strategy",
+        spokes:["types-of-advertising","advertising-management","advertising-effectiveness","advertising-budget"],
+        blurb:"Spend on purpose: strategy, types, management, effectiveness and budgets.",
+        bridge:{ href:"/marketing-strategy/", label:"Strategy & Planning — paid attention inside the plan" } },
+      { id:"media", name:"Media planning & buying", hub:"media-planning",
+        spokes:["media-buying","digital-advertising","native-advertising"],
+        blurb:"Be in the right place: planning, buying, digital and native formats.",
+        bridge:{ href:"/digital-marketing/", label:"Digital Marketing — where most inventory now lives" } },
+      { id:"classic", name:"Classic media", hub:"television-advertising",
+        spokes:["print-advertising","radio-advertising","outdoor-advertising"],
+        blurb:"The fame machine and its siblings: TV, print, radio and outdoor.",
+        bridge:{ href:"/branding/", label:"Branding — fame that compounds into meaning" } },
+      { id:"creative", name:"Creative that converts", hub:"creative-strategy",
+        spokes:["advertising-copy","advertising-psychology","advertising-campaigns","advertising-examples"],
+        blurb:"Make it work: creative strategy, copy, psychology, campaigns and examples.",
+        bridge:{ href:"/content-marketing/", label:"Content & Copy — the craft behind the creative" } }
+    ],
+    path:["advertising","advertising-strategy","types-of-advertising","advertising-management","advertising-effectiveness","advertising-budget","media-planning","media-buying","digital-advertising","native-advertising","television-advertising","print-advertising","radio-advertising","outdoor-advertising","creative-strategy","advertising-copy","advertising-psychology","advertising-campaigns","advertising-examples"]
+  },
+  "sales-conversion": {
+    pillar: "marketing-funnel",
+    clusters: [
+      { id:"funnels", name:"Funnel models", hub:"sales-funnel",
+        spokes:["conversion-funnel"],
+        blurb:"The shape of selling: sales and conversion funnels around the pillar.",
+        bridge:{ href:"/marketing-analytics/", label:"Analytics & Measurement — funnels you can measure leak by leak" } },
+      { id:"demand", name:"Demand & leads", hub:"demand-generation",
+        spokes:["lead-generation","lead-nurturing","growth-hacking"],
+        blurb:"Fill it: demand generation, lead gen, nurturing and growth hacking.",
+        bridge:{ href:"/content-marketing/", label:"Content & Copy — fuel for the top of the funnel" } },
+      { id:"qualify", name:"Qualify & route", hub:"marketing-qualified-leads",
+        spokes:["sales-qualified-leads","sales-pipeline","sales-enablement"],
+        blurb:"Sort the serious: MQLs, SQLs, pipeline and enablement.",
+        bridge:{ href:"/email-marketing/", label:"Email — nurture tracks that qualify while you sleep" } },
+      { id:"convert", name:"Convert & keep", hub:"conversion-rate-optimisation",
+        spokes:["landing-page-optimisation","conversion-rate","customer-lifetime-value"],
+        blurb:"Close and compound: CRO, landing pages, conversion rate and lifetime value.",
+        bridge:{ href:"/ppc/", label:"PPC — landing pages where paid clicks land" } },
+      { id:"motion", name:"Go-to-market motions", hub:"inbound-marketing",
+        spokes:["outbound-marketing","account-based-marketing","customer-acquisition","customer-retention"],
+        blurb:"How you move: inbound, outbound, ABM, acquisition and retention.",
+        bridge:{ href:"/digital-marketing/", label:"Digital Marketing — the channels every motion runs on" } }
+    ],
+    path:["marketing-funnel","sales-funnel","conversion-funnel","demand-generation","lead-generation","lead-nurturing","growth-hacking","marketing-qualified-leads","sales-qualified-leads","sales-pipeline","sales-enablement","conversion-rate-optimisation","landing-page-optimisation","conversion-rate","customer-lifetime-value","inbound-marketing","outbound-marketing","account-based-marketing","customer-acquisition","customer-retention"]
+  },
+  "marketing-analytics": {
+    pillar: "marketing-analytics",
+    clusters: [
+      { id:"metrics", name:"Metrics that matter", hub:"marketing-metrics",
+        spokes:["marketing-kpis","marketing-performance-measurement","marketing-roi","return-on-advertising-spend"],
+        blurb:"Count what counts: metrics, KPIs, performance, ROI and ROAS.",
+        bridge:{ href:"/marketing-strategy/", label:"Strategy & Planning — metrics the plan is judged by" } },
+      { id:"value", name:"Customer value maths", hub:"customer-acquisition-cost",
+        spokes:["customer-lifetime-value","attribution-modelling"],
+        blurb:"Price the customer: CAC, lifetime value and attribution.",
+        bridge:{ href:"/sales-conversion/", label:"Sales & Conversion — where CAC meets close rate" } },
+      { id:"web", name:"Web & campaign analytics", hub:"web-analytics",
+        spokes:["google-analytics","campaign-analytics","social-media-analytics"],
+        blurb:"Read the machine: web, Google, campaign and social analytics.",
+        bridge:{ href:"/digital-marketing/", label:"Digital Marketing — the channels generating the data" } },
+      { id:"report", name:"Dashboards & decisions", hub:"marketing-dashboard",
+        spokes:["marketing-reporting","data-driven-marketing"],
+        blurb:"Make it usable: dashboards, reporting and data-driven habits.",
+        bridge:{ href:"/martech-ai/", label:"Martech & AI — the stack dashboards run on" } },
+      { id:"test", name:"Testing & proof", hub:"a-b-testing",
+        spokes:["marketing-experiments","conversion-tracking"],
+        blurb:"Know, don't guess: A/B testing, experiments and conversion tracking.",
+        bridge:{ href:"/ppc/", label:"PPC — testing where every click has a price" } }
+    ],
+    path:["marketing-analytics","marketing-metrics","marketing-kpis","marketing-performance-measurement","marketing-roi","return-on-advertising-spend","customer-acquisition-cost","customer-lifetime-value","attribution-modelling","web-analytics","google-analytics","campaign-analytics","social-media-analytics","marketing-dashboard","marketing-reporting","data-driven-marketing","a-b-testing","marketing-experiments","conversion-tracking"]
+  },
+  "martech-ai": {
+    pillar: "marketing-technology",
+    clusters: [
+      { id:"stack", name:"Stack & data", hub:"marketing-technology-stack",
+        spokes:["marketing-software","crm-marketing","customer-data-platform"],
+        blurb:"The foundation: stack design, software, CRM and customer data.",
+        bridge:{ href:"/marketing-analytics/", label:"Analytics & Measurement — data worth stacking" } },
+      { id:"automation", name:"Automation", hub:"marketing-automation",
+        spokes:["marketing-automation-tools","chatbot-marketing","personalisation-technology"],
+        blurb:"Systems that run: automation, tools, chatbots and personalisation.",
+        bridge:{ href:"/email-marketing/", label:"Email — automation's highest-ROI home" } },
+      { id:"ai", name:"Applied AI", hub:"ai-in-marketing",
+        spokes:["artificial-intelligence-in-digital-marketing","ai-marketing-tools","generative-ai-marketing"],
+        blurb:"Where AI earns it: AI in marketing and digital, tools and generative use.",
+        bridge:{ href:"/content-marketing/", label:"Content & Copy — AI's biggest workload today" } },
+      { id:"applied", name:"AI in practice", hub:"ai-content-marketing",
+        spokes:["ai-seo-tools","predictive-analytics"],
+        blurb:"Sharp end: AI content, AI SEO tools and predictive analytics.",
+        bridge:{ href:"/seo/", label:"SEO — where AI research meets rankings" } }
+    ],
+    path:["marketing-technology","marketing-technology-stack","marketing-software","crm-marketing","customer-data-platform","marketing-automation","marketing-automation-tools","chatbot-marketing","personalisation-technology","ai-in-marketing","artificial-intelligence-in-digital-marketing","ai-marketing-tools","generative-ai-marketing","ai-content-marketing","ai-seo-tools","predictive-analytics"]
+  },
+  "marketing-frameworks": {
+    pillar: "swot-analysis",
+    clusters: [
+      { id:"strategy-models", name:"Strategy models", hub:"ansoff-matrix",
+        spokes:["porters-five-forces","pestle-analysis","bcg-matrix","blue-ocean-strategy"],
+        blurb:"Where to play: Ansoff, Five Forces, PESTLE, BCG and Blue Ocean.",
+        bridge:{ href:"/marketing-strategy/", label:"Strategy & Planning — models put to work" } },
+      { id:"comms-models", name:"Persuasion models", hub:"aida-model",
+        spokes:["race-framework","stp-marketing-model"],
+        blurb:"How messages move people: AIDA, RACE and STP.",
+        bridge:{ href:"/content-marketing/", label:"Content & Copy — models behind the message" } },
+      { id:"mix-models", name:"Mix models", hub:"4ps-of-marketing",
+        spokes:["7ps-of-marketing","4cs-of-marketing"],
+        blurb:"Structure the offer: the 4Ps, 7Ps and 4Cs as diagnostic tools.",
+        bridge:{ href:"/marketing-fundamentals/marketing-mix-4ps/", label:"The practitioner's 4Ps guide — the mix in action" } },
+      { id:"journey-models", name:"Journey & lifecycle", hub:"marketing-funnel",
+        spokes:["customer-journey-map","product-life-cycle","diffusion-of-innovation"],
+        blurb:"Over time: funnels, journey maps, lifecycles and diffusion.",
+        bridge:{ href:"/sales-conversion/", label:"Sales & Conversion — funnels that close" } },
+      { id:"brand-value", name:"Brand & value models", hub:"brand-equity-model",
+        spokes:["maslows-hierarchy-of-needs-in-marketing","jobs-to-be-done-framework","customer-value-proposition"],
+        blurb:"Why people choose: brand equity, needs, jobs-to-be-done and value propositions.",
+        bridge:{ href:"/branding/", label:"Branding — equity built deliberately" } }
+    ],
+    path:["swot-analysis","pestle-analysis","porters-five-forces","ansoff-matrix","bcg-matrix","blue-ocean-strategy","stp-marketing-model","aida-model","race-framework","4ps-of-marketing","7ps-of-marketing","4cs-of-marketing","marketing-funnel","customer-journey-map","product-life-cycle","diffusion-of-innovation","brand-equity-model","maslows-hierarchy-of-needs-in-marketing","jobs-to-be-done-framework","customer-value-proposition"]
+  }
+};
+export function topicMapFor(catSlug){ return TOPICAL_MAPS[catSlug] || null; }
+export function clusterOf(catSlug, topicSlug){
+  const m = TOPICAL_MAPS[catSlug]; if (!m) return null;
+  if (topicSlug === m.pillar) return { map:m, cluster:null, isPillar:true };
+  for (const cl of m.clusters){
+    if (cl.hub === topicSlug || cl.spokes.includes(topicSlug)) return { map:m, cluster:cl, isPillar:false };
+  }
+  return { map:m, cluster:null, isPillar:false };
+}
+
 export function relatedTopics(topic, category, allCats, n=6){
+  const slug = slugify(topic);
+  const m = TOPICAL_MAPS[category.slug];
+  if (m){
+    const info = clusterOf(category.slug, slug);
+    const bySlug = new Map(category.topics.map(t => [slugify(t), t]));
+    const ordered = [];
+    const push = (s)=>{ if (s !== slug && bySlug.has(s) && !ordered.includes(s)) ordered.push(s); };
+    if (info && info.cluster){ push(info.cluster.hub); info.cluster.spokes.forEach(push); }
+    if (slug !== m.pillar) push(m.pillar);
+    for (const s of m.path) push(s);
+    for (const t of category.topics){ const s = slugify(t); if (s !== slug && !ordered.includes(s)) ordered.push(s); }
+    const out = ordered.slice(0, n-2).map(s => ({ category, topic: bySlug.get(s) }));
+    const others = [];
+    for (const c of allCats){ if (c.slug === category.slug) continue; for (const t of c.topics.slice(0,1)) others.push({category:c, topic:t}); if (others.length >= 3) break; }
+    return [...out, ...others].slice(0, n);
+  }
   const sibs = category.topics.filter(t => t !== topic).map(t => ({category, topic:t}));
   const others = [];
   for (const c of allCats){ if (c.slug === category.slug) continue; for (const t of c.topics.slice(0,1)) others.push({category:c, topic:t}); if (others.length >= 3) break; }
