@@ -15,8 +15,7 @@ all at v2 depth: key takeaways, 4 deep sections, worked examples, toolkit,
 with moves and lessons, 36 journal articles (6 originals + 30 supporting
 angles in `src/library-posts.js`, 2 per discipline, each linking back UP to
 its pillar), copyable templates, site-wide search,
-sitemap, custom 404, and an admin CMS. Zero runtime dependencies, a zero-dependency
-Node static build, and no backend.
+sitemap, custom 404, and an admin CMS. Zero dependencies, no build step, no backend.
 
 **Live state:** fully working. Home → discipline → topic → search → admin flows
 all verified on desktop (1280px) and mobile (390px), error-free console.
@@ -25,49 +24,54 @@ all verified on desktop (1280px) and mobile (390px), error-free console.
 
 1. `main.pjs` — site config + `$meta` (title, description, tags). Perchance lists;
    keep presentation out. Top-level names become page globals.
-2. `build.mjs` — zero-dependency static generator. Imports the same renderer as the browser, writes every route to a real `<route>/index.html`, and generates `sitemap.xml`, `robots.txt`, and `404.html`.
-3. `index.html` — generated homepage plus shared header/mega-menu, search box, `<main id="app">`, footer, and ALL global CSS. Page content is present in the HTML before JavaScript runs.
-4. `src/data.js` — **content registry (the CMS).** Categories, topics, industries,
+2. `index.html` — **shell only**: header/mega-menu, search box, `<main id="app">`,
+   footer, ALL global CSS in one `<style>` block. No page content. Loads
+   `src/app.js` as a module.
+3. `src/data.js` — **content registry (the CMS).** Categories, topics, industries,
    business types, careers, case studies, journal posts. Adding an item here
    auto-updates nav, search, sitemap, related-links, router. Journal = 6 originals
    here + 30 supporting posts merged at runtime from `src/library-posts.js`.
-   Trust: `/about/` editorial-standard page linked from every byline + footer.
+   Trust: `#/about/` editorial-standard page linked from every byline + footer.
    `topicMeta()` hand-tunes the 9 VALIDATE money pages (CTR titles/metas).
-5. `src/content.js` — body generator: `directAnswer/keyConcepts/stepsFor/
+4. `src/content.js` — body generator: `directAnswer/keyConcepts/stepsFor/
    examplesFor/mistakesFor/faqsFor/topicMeta/relatedTopics`. Edit to change the
    voice of all 277 pages at once.
-6. `src/app.js` — shared page templates, clean-path client enhancement, exported
-   static renderer, `searchAll()`, `renderSearch`, `renderSitemap`,
+5. `src/app.js` — hash router + 5 templates (`renderHome/Category/Topic/
+   BlogPost/Case`), `searchAll()`, `renderSearch`, `renderSitemap`,
    `renderResources`, `renderAdmin` (localStorage drafts + JSON export), `setSEO()`.
-7. `src/SEO-DOCTRINE.md` — the 12 SEO fundamentals every guide must agree with.
+6. `src/SEO-DOCTRINE.md` — the 12 SEO fundamentals every guide must agree with.
    Consult before writing or editing any SEO content.
-8. `scratch/` — private scratch space (screenshots, zips, notes). Never ships.
+7. `scratch/` — private scratch space (screenshots, zips, notes). Never ships.
 
-## 3. URL scheme (static pages with clean paths)
+## 3. URL scheme (hash-routed SPA)
 
-`/` home · `/<discipline>/` (e.g. `/seo/`) · `/<discipline>/<topic>/`
-(e.g. `/seo/keyword-clustering/`) · `/<industry>/` (e.g. `/saas-marketing/`) ·
-`/case-studies/` + `/<case>/` · `/blog/` + `/blog/<slug>/` ·
-`/search/?q=&f=` · `/sitemap/` · `/resources/` · `/about/` · `/admin/`.
+`#/` home · `#/<discipline>/` (e.g. `#/seo/`) · `#/<discipline>/<topic>/`
+(e.g. `#/seo/keyword-research/`) · `#/<industry>/` (e.g. `#/saas-marketing/`) ·
+`#/case-studies/` + `#/<case>/` · `#/blog/` + `#/blog/<slug>/` ·
+`#/search?q=&f=` · `#/sitemap/` · `#/resources/` · `#/admin/`.
 
-Every public route is generated as a real `index.html` with its full body, unique
-title/description, canonical, Open Graph tags, and JSON-LD in the initial HTML.
-Legacy `#/...` links redirect to the equivalent clean path in the browser.
 Topic slugs are derived via `slugify()` in `src/data.js`; duplicates across
-disciplines are safe because the URL includes the discipline.
+disciplines are safe (URL always includes the discipline). Canonical tags point
+to `https://marketersguide.org/#<path>`; on real hosting, rewrite clean paths
+(`/seo/keyword-research/`) to the hash form.
 
-## 4. Build and hosting
+## 4. Environment gotchas (Perchance — read before touching anything)
 
-- Run `npm run build` (Node 18+) after any content or template change. The build
-  writes deployable files into the repository root; there is no `dist/` folder.
-- Hostinger serves `<route>/index.html` directly at the clean URL. Deploy the
-  generated route folders plus `index.html`, `404.html`, `sitemap.xml`,
-  `robots.txt`, and `src/`.
-- **Template source of truth: this repository only.** Copies in other workspaces are stale snapshots; edit `src/app.js` and `index.html` here, run `npm run build`, and deploy from this repo.
-- Crawlers do not need JavaScript: disable JS or fetch the HTML directly and the
-  complete guide body, metadata, canonical, and internal links must be present.
-- `main.pjs` is legacy Perchance configuration. The static build does not use it.
-- Fonts stay on system stacks; no frameworks or runtime dependencies are added.
+- **Preview iframe hash is `#edit`.** The router treats `edit` as home
+  (`route()` first branch). Never "fix" this; real users get `#/` or clean URLs.
+- **Your edits do NOT reach the live page until `page_refresh`** (or `page_eval`
+  with `reload:true`). `pendingSrcChanges:true` in a result = you're testing stale code.
+- **Never put literal `[...]` or `{a|b}` patterns in index.html text nodes** —
+  the Perchance engine evaluates them as template code. All dynamic text must be
+  injected via JS (`src/*.js` files are safe; only inline HTML text is parsed).
+- **Module scripts:** page JS lives in `src/app.js` (`type="module"`). `root.*`
+  globals from `main.pjs` are available but this app doesn't need them.
+- **Verify with `page_eval`:** set hash, wait ~350ms, assert `h1`/counts; check
+  `consoleOutput` is empty. **Look at pixels** for visual work: capture via the
+  snapshot helper to `scratch/shots/*.png` + `read_image`, at 1280×900 AND 390×844
+  (`set_viewport_size`). Reset viewport when done.
+- **No emojis** in UI unless the user asks. Fonts: system stacks only (no webfont
+  payload). jQuery/frameworks: do not add — vanilla only.
 
 ## 5. Conventions
 
@@ -76,34 +80,40 @@ disciplines are safe because the URL includes the discipline.
   .faqs .facts .results .nl`) live in `index.html`'s `<style>`; reuse, don't Fork.
 - SEO: every new route MUST call `setSEO({title, description, path, jsonLd})`
   with breadcrumbs; FAQs should emit `FAQPage` JSON-LD like `renderTopic` does.
-- Max URL depth is 2 levels. One H1 per route. Chips/cards link to clean paths (`/...`).
+- Max URL depth is 2 levels. One H1 per route. Chips/cards link relatively (`#/...`).
 
 ## 6. How to do common tasks
 
 | Task | Steps |
 |---|---|
-| Add a guide | Append topic string to `topics[]` in `src/data.js`, add its `src/guides.js` entry, run `npm run build`, then fetch the generated HTML with JS disabled |
-| Add industry/case/post | Append object to the array in `src/data.js` (+ footer link in `index.html` if wanted), then run `npm run build` |
-| Hand-write a flagship guide | Add/edit entry in `src/guides.js` keyed `"<catSlug>/<topicSlug>"` (`getGuide()` renders it automatically; all 277 follow this shape) — use `/admin/` drafts only for non-flagship community pages |
+| Add a guide | Append topic string to `topics[]` in `src/data.js` → refresh → check search/sitemap |
+| Add industry/case/post | Append object to the array in `src/data.js` (+ footer link in `index.html` if wanted) |
+| Hand-write a flagship guide | Add/edit entry in `src/guides.js` keyed `"<catSlug>/<topicSlug>"` (`getGuide()` renders it automatically; all 277 follow this shape) — use `#/admin/` drafts only for non-flagship community pages |
 | Change all guides' voice | Edit generator fns in `src/content.js` |
-| New page type | Add `render*()` + branch in `renderPath()` + `setSEO` + route entry in `build.mjs`, then rebuild |
+| New page type | Add `render*()` + branch in `route()` + `setSEO` + sitemap entry |
 | New global style | Extend `<style>` in `index.html`, reuse existing tokens (`--paper --ink --accent --accent2`) |
 | Refresh dashboard | Open `src/tools/refresh-dashboard.html` (internal, unlisted; logic in `refresh-dashboard.js` — inline scripts were removed after the engine mangled `[...]`/`||` syntax): Planner-scored 277-row table, filters, per-page in-body-link checklist, merge panel, re-score via pasted Planner CSV |
 
 ## 7. Suggested roadmap (not started)
 
-- Real CMS persistence (server-backed) replacing localStorage drafts
+- All 277 topic guides complete (Nov 2026 content fill, all at v2 depth standard)
+- Real CMS persistence (kv-plugin or server-plugin) replacing localStorage drafts
+- `src/sitemap.xml` + `robots.txt` static files for the production host
 - Reading progress bar, estimated read time (never invented per-page dates — see `LIBRARY_EDITION`)
-- Newsletter provider integration, if a signup form is reintroduced
-- Named author bios with verifiable credentials, page imagery with useful alt text, and a favicon
+- Newsletter provider wiring (currently browser-local demo list `mg_newsletter_list`)
+- OG social card image (`$meta.image`, max 5 MiB) + favicon
 - Pagination/analytics/Search Console hooks, print stylesheet for guides
 - Comments (`comments-plugin`) on journal posts; AI glossary helper (`ai-text-plugin`)
 
 ## 8. Definition of done (every task)
 
-1. `npm run build` completes and regenerates every public route.
-2. Fetch a generated page with JavaScript disabled; assert its H1, body content,
-   unique title/description, canonical, and clean internal links are in the HTML.
-3. Exercise the route(s) in a browser; assert no console errors and check desktop
-   plus mobile screenshots for UI-facing changes.
+1. `page_refresh` → console empty, no `perchanceErrors`.
+2. Exercise the route(s): hash-navigate, assert H1/counts via `page_eval`.
+3. Visual check via screenshot at desktop + mobile for anything UI-facing.
 4. Update this README if architecture or workflow changed.
+
+
+## Wave 1 refresh (2026-11-29)
+9 VALIDATE money pages deepened in place: 7 new deep sections, 4 new worked examples,
+UP/DOWN/inbound sentence links via markdown rendered by rich() in app.js, journal deep links
+in the Part-of box, collection meta title-case fix. No new routes; sitemap still 365 URLs.

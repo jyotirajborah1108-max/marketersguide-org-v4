@@ -1,27 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="The complete guide to marketing knowledge: 15 disciplines, 277 guides, frameworks, industry playbooks, case studies and templates.">
-<link rel="canonical" href="https://marketersguide.org/">
-<meta name="robots" content="index,follow">
-<meta property="og:title" content="MarketersGuide.org — Understand Marketing. Master the Discipline.">
-<meta property="og:description" content="The complete guide to marketing knowledge: 15 disciplines, 277 guides, frameworks, industry playbooks, case studies and templates.">
-<meta property="og:type" content="article">
-<meta property="og:url" content="https://marketersguide.org/">
-<meta property="og:site_name" content="MarketersGuide.org">
-<meta property="og:image" content="https://user.uploads.dev/file/88e5e75d925699792209fc3c3937100f.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="MarketersGuide.org — Understand Marketing. Master the Discipline.">
-<meta name="twitter:description" content="The complete guide to marketing knowledge: 15 disciplines, 277 guides, frameworks, industry playbooks, case studies and templates.">
-<meta name="twitter:image" content="https://user.uploads.dev/file/88e5e75d925699792209fc3c3937100f.jpg">
-<script type="application/ld+json" id="jsonld">[{"@context":"https://schema.org","@type":"Organization","name":"Marketers Guide","url":"https://marketersguide.org/","slogan":"Understand Marketing. Master the Discipline.","sameAs":[]},{"@context":"https://schema.org","@type":"WebSite","name":"MarketersGuide.org","url":"https://marketersguide.org/","potentialAction":{"@type":"SearchAction","target":"https://marketersguide.org/search/?q={query}","query-input":"required name=query"}}]</script>
-<title>MarketersGuide.org — Understand Marketing. Master the Discipline.</title>
 <style>
 :root{--paper:#faf8f4;--ink:#1c2333;--muted:#5b6478;--line:#e6e1d8;--accent:#1f5eff;--accent2:#0e9f6e;--card:#ffffff;--navy:#101828}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Georgia,"Times New Roman",serif;text-align:left}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 Georgia,'Times New Roman',serif;text-align:left}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}.wrap.narrow{max-width:780px}
 /* header */
 .topbar{position:sticky;top:0;z-index:50;background:rgba(250,248,244,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -36,7 +16,7 @@ nav#siteNav>a:hover,.dropbtn:hover{background:#efece5}
 .hasdrop:hover .drop,.hasdrop:focus-within .drop{display:block}
 .drop a{display:block;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:13px}.drop a:hover{background:#f1eee7}.drop a span{display:block}.drop a span{color:var(--muted);font-size:12px}
 .searchbox{margin-left:auto;position:relative;font-family:Verdana,system-ui,sans-serif}
-.searchbox input{width:clamp(160px,18vw,230px);padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px}
+.searchbox input{width:230px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px}
 .sug{position:absolute;right:0;top:110%;width:340px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(16,24,40,.16);overflow:hidden;z-index:60}
 .sug a{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;text-decoration:none;color:var(--ink);font-size:13px;border-bottom:1px solid #f0ede6}.sug a:hover{background:#f5f2ec}.sug span{color:var(--muted);font-size:11px;white-space:nowrap}.nosug{display:block;padding:10px 12px;font-size:13px;color:var(--muted)}
 #navToggle{display:none;margin-left:auto;background:none;border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:16px}
@@ -45,9 +25,9 @@ nav#siteNav>a:hover,.dropbtn:hover{background:#efece5}
 .hero h1{font-size:clamp(34px,5vw,58px);line-height:1.08;margin:.3em 0;font-family:Verdana,system-ui,sans-serif;letter-spacing:-.5px}
 .eyebrow{font-family:Verdana,system-ui,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2)}
 .hero .eyebrow{color:#7ee2b8}.lede{font-size:19px;max-width:640px;color:inherit;opacity:.92}
-.hero-stats{display:flex;flex-wrap:wrap;gap:clamp(14px,4vw,26px);margin-top:26px;font-family:Verdana,system-ui,sans-serif}.hero-stats b{display:block;font-size:24px}.hero-stats span{font-size:12px;opacity:.75}
+.hero-stats{display:flex;gap:26px;margin-top:26px;font-family:Verdana,system-ui,sans-serif}.hero-stats b{display:block;font-size:24px}.hero-stats span{font-size:12px;opacity:.75}
 .searchbig{display:flex;gap:8px;max-width:640px;margin-top:22px;position:relative;font-family:Verdana,system-ui,sans-serif}
-.searchbig input{flex:1;min-width:0;padding:13px 16px;border-radius:12px;border:1px solid transparent;font-size:15px}
+.searchbig input{flex:1;padding:13px 16px;border-radius:12px;border:1px solid transparent;font-size:15px}
 .searchbig button{padding:13px 22px;border-radius:12px;border:0;background:var(--accent2);color:#fff;font-size:15px;cursor:pointer}
 .searchbig button:hover{filter:brightness(1.08)}
 .searchbig .sug{left:0;right:auto;width:100%;color:var(--ink)}
@@ -56,8 +36,8 @@ nav#siteNav>a:hover,.dropbtn:hover{background:#efece5}
 h1{font-family:Verdana,system-ui,sans-serif;font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-.5px}
 h2{font-family:Verdana,system-ui,sans-serif;font-size:21px;margin:1.4em 0 .5em}h3{font-family:Verdana,system-ui,sans-serif;font-size:16px}
 a{color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px}
-.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s}
 a.card:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(16,24,40,.1)}
 .card h3{margin:.4em 0 .3em}.card p{color:var(--muted);font-size:14.5px;margin:.2em 0 .6em}
@@ -74,10 +54,10 @@ a.card:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(16,24,40,.1)
 .defs>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
 .defs dt{font-family:Verdana,system-ui,sans-serif;font-weight:700;font-size:14.5px}.defs dd{margin:4px 0 0;color:#374151}
 ol.steps{list-style:none;padding:0;counter-reset:s}ol.steps li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px 12px 52px;margin:10px 0;position:relative}ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 13px Verdana,sans-serif}
-ul.ticks{list-style:none;padding:0}ul.ticks li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 40px;margin:8px 0;position:relative}ul.ticks li::before{content:"\2713";position:absolute;left:14px;color:var(--accent2);font-weight:700}ul.ticks.warn li::before{content:"!";color:#c2410c}
+ul.ticks{list-style:none;padding:0}ul.ticks li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 40px;margin:8px 0;position:relative}ul.ticks li::before{content:"✓";position:absolute;left:14px;color:var(--accent2);font-weight:700}ul.ticks.warn li::before{content:"!";color:#c2410c}
 .faqs details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:12px 16px}details summary{cursor:pointer;font-family:Verdana,system-ui,sans-serif;font-size:14.5px;font-weight:700}details p{color:#374151}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.facts>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}.facts b{display:block;font-family:Verdana,system-ui,sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
-.nl{background:var(--navy);color:#fff;border-radius:16px;padding:28px}.nl .cta-links{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:16px}.nl .cta-links a{color:#7ee2b8;font-family:Verdana,system-ui,sans-serif;font-size:14px;font-weight:700;text-decoration:none}.nl .cta-links a:hover{color:#fff;text-decoration:underline}
+.nl{background:var(--navy);color:#fff;border-radius:16px;padding:28px}.nl form{display:flex;gap:8px;max-width:460px}.nl input{flex:1;padding:11px 14px;border-radius:10px;border:0}.nl button{padding:11px 20px;border-radius:10px;border:0;background:var(--accent2);color:#fff;cursor:pointer}
 .results .result{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;text-decoration:none;color:inherit}.results .result:hover{border-color:var(--accent)}.rkind{font-family:Verdana,system-ui,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);display:block}
 .results .result b{font-family:Verdana,system-ui,sans-serif}.results .result span:last-child{color:var(--muted);font-size:14px;display:block}
 .tiny{font-size:13px;color:var(--muted);font-family:Verdana,system-ui,sans-serif}
@@ -93,96 +73,48 @@ footer{background:#0d1526;color:#cbd5e1;margin-top:50px;font-family:Verdana,syst
 footer h4{color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;margin:0 0 10px}
 footer a{color:#cbd5e1;text-decoration:none;display:block;padding:3px 0}footer a:hover{color:#fff}
 .foot-base{border-top:1px solid #26314d;padding:16px 20px;text-align:center;font-size:12px;color:#94a3b8;max-width:1120px;margin:0 auto}
-@media(max-width:1024px){nav#siteNav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;padding:10px;border-bottom:1px solid var(--line)}body.navopen nav#siteNav{display:flex}.hasdrop .drop{position:static;display:block;box-shadow:none;border:0;max-height:none}#navToggle{display:block}.searchbox{display:none}.split{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
+@media(max-width:860px){nav#siteNav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;padding:10px;border-bottom:1px solid var(--line)}body.navopen nav#siteNav{display:flex}.hasdrop .drop{position:static;display:block;box-shadow:none;border:0;max-height:none}#navToggle{display:block}.searchbox{display:none}.split{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
 </style>
 
 <header class="topbar"><div class="topbar-in">
-<a class="brand" href="/"><span class="brand-mark">M</span><span><b>Marketers Guide</b><small>Understand Marketing. Master the Discipline.</small></span></a>
-<button id="navToggle" aria-label="Menu">&#9776;</button>
+<a class="brand" href="#/"><span class="brand-mark">M</span><span><b>Marketers Guide</b><small>Understand Marketing. Master the Discipline.</small></span></a>
+<button id="navToggle" aria-label="Menu">☰</button>
 <nav id="siteNav" aria-label="Primary">
-<a href="/">Home</a>
-<span class="hasdrop"><button class="dropbtn">Marketing &#9662;</button><span class="drop">
-<a href="/marketing-fundamentals/">01 - Marketing Fundamentals <span>first principles, mix, orientations</span></a>
-<a href="/marketing-strategy/">02 - Strategy &amp; Planning <span>positioning, plans, budgets</span></a>
-<a href="/market-research/">03 - Research &amp; Behaviour <span>insight, segments, psychology</span></a>
-<a href="/digital-marketing/">04 - Digital Marketing <span>channels &amp; strategy</span></a>
-<a href="/seo/">05 - SEO <span>rank &amp; authority</span></a>
-<a href="/ppc/">06 - SEM &amp; PPC <span>paid search that pays</span></a>
-<a href="/content-marketing/">07 - Content &amp; Copy <span>attract &amp; persuade</span></a>
-<a href="/social-media-marketing/">08 - Social Media <span>community &amp; paid social</span></a>
-<a href="/email-marketing/">09 - Email <span>owned revenue engine</span></a>
-<a href="/branding/">10 - Branding <span>meaning that commands margin</span></a>
-<a href="/advertising/">11 - Advertising <span>creative + media</span></a>
-<a href="/sales-conversion/">12 - Sales &amp; Conversion <span>funnels that close</span></a>
-<a href="/marketing-analytics/">13 - Analytics <span>prove &amp; improve</span></a>
-<a href="/martech-ai/">14 - Martech &amp; AI <span>stack &amp; automation</span></a>
-<a href="/marketing-frameworks/">15 - Frameworks <span>models that guide decisions</span></a>
+<a href="#/">Home</a>
+<span class="hasdrop"><button class="dropbtn">Marketing ▾</button><span class="drop">
+<a href="#/marketing-fundamentals/">01 · Marketing Fundamentals <span>first principles, mix, orientations</span></a>
+<a href="#/marketing-strategy/">02 · Strategy &amp; Planning <span>positioning, plans, budgets</span></a>
+<a href="#/market-research/">03 · Research &amp; Behaviour <span>insight, segments, psychology</span></a>
+<a href="#/digital-marketing/">04 · Digital Marketing <span>channels &amp; strategy</span></a>
+<a href="#/seo/">05 · SEO <span>rank &amp; authority</span></a>
+<a href="#/ppc/">06 · SEM &amp; PPC <span>paid search that pays</span></a>
+<a href="#/content-marketing/">07 · Content &amp; Copy <span>attract &amp; persuade</span></a>
+<a href="#/social-media-marketing/">08 · Social Media <span>community &amp; paid social</span></a>
+<a href="#/email-marketing/">09 · Email <span>owned revenue engine</span></a>
+<a href="#/branding/">10 · Branding <span>meaning that commands margin</span></a>
+<a href="#/advertising/">11 · Advertising <span>creative + media</span></a>
+<a href="#/sales-conversion/">12 · Sales &amp; Conversion <span>funnels that close</span></a>
+<a href="#/marketing-analytics/">13 · Analytics <span>prove &amp; improve</span></a>
+<a href="#/martech-ai/">14 · Martech &amp; AI <span>stack &amp; automation</span></a>
+<a href="#/marketing-frameworks/">15 · Frameworks <span>models that guide decisions</span></a>
 </span></span>
-<a href="/digital-marketing/">Digital Marketing</a>
-<a href="/marketing-strategy/">Strategies</a>
-<a href="/branding/">Branding</a>
-<a href="/resources/">Resources</a>
-<a href="/blog/">Blog</a>
+<a href="#/digital-marketing/">Digital Marketing</a>
+<a href="#/marketing-strategy/">Strategies</a>
+<a href="#/branding/">Branding</a>
+<a href="#/resources/">Resources</a>
+<a href="#/blog/">Blog</a>
 </nav>
-<div class="searchbox"><input id="q" type="search" placeholder="Search guides..." aria-label="Search guides"><div id="sug" class="sug" hidden></div></div>
+<div class="searchbox"><input id="q" type="search" placeholder="Search guides…" aria-label="Search guides"><div id="sug" class="sug" hidden></div></div>
 </div></header>
 
-<main id="app" aria-live="polite" data-prerendered="true">
-  <section class="hero"><div class="wrap">
-    <p class="eyebrow">The complete marketing knowledge platform</p>
-    <h1>Understand Marketing.<br>Master the Discipline.</h1>
-    <p class="lede">Fifteen disciplines, 277 structured guides, 25 industry and career playbooks, 36 journal articles and case studies — organised as one interconnected library, from first principles to advanced practice.</p>
-    <div class="searchbig"><input id="heroQ" type="search" placeholder="Search 277 guides — try “positioning”, “keyword research”, “CAC”…" aria-label="Search guides"><button id="heroGo">Search</button><div id="heroSug" class="sug"></div></div>
-    <div class="hero-stats"><div><b>15</b><span>disciplines</span></div><div><b>277</b><span>knowledge guides</span></div><div><b>25</b><span>industry playbooks</span></div><div><b>36</b><span>journal articles</span></div></div>
-  </div></section>
-  <div class="wrap">
-    <section class="block" id="start-here"><div class="sechead"><h2>Start here: three essential guides</h2><a href="/sitemap/">Browse all 277 guides →</a></div>
-      <p>New to the library? These three flagship guides show how to connect an offer to its market, organise search demand and judge the cost of growth.</p>
-      <div class="grid3">
-        <a class="card" href="/marketing-fundamentals/marketing-mix-4ps/"><span class="card-num">Foundations</span><h3>Marketing Mix (4Ps)</h3><p>Audit product, price, place and promotion as one coherent system, then find the lever constraining growth.</p><span class="card-meta">Read the flagship guide →</span></a>
-        <a class="card" href="/seo/keyword-clustering/"><span class="card-num">SEO</span><h3>Keyword Clustering</h3><p>Use SERP overlap to group keywords by intent, choose one parent URL and prevent cannibalisation.</p><span class="card-meta">Read the flagship guide →</span></a>
-        <a class="card" href="/marketing-analytics/customer-acquisition-cost/"><span class="card-num">Analytics</span><h3>Customer Acquisition Cost</h3><p>Count the full cost of winning a customer, judge payback and LTV:CAC, and lower CAC structurally.</p><span class="card-meta">Read the flagship guide →</span></a>
-      </div></section>
-    <section class="block"><div class="sechead"><h2>Explore the 15 disciplines</h2><a href="/sitemap/">Full sitemap →</a></div>
-      <div class="grid"><a class="card" href="/marketing-fundamentals/"><span class="card-num">01</span><h3>Marketing Fundamentals</h3><p>What marketing is, how it works, and why it matters.</p><span class="card-meta">20 guides →</span></a><a class="card" href="/marketing-strategy/"><span class="card-num">02</span><h3>Marketing Strategy & Planning</h3><p>Choose where to play, how to win, and how to resource it.</p><span class="card-meta">16 guides →</span></a><a class="card" href="/market-research/"><span class="card-num">03</span><h3>Market Research & Consumer Behaviour</h3><p>Evidence about markets, customers and why people buy.</p><span class="card-meta">20 guides →</span></a><a class="card" href="/digital-marketing/"><span class="card-num">04</span><h3>Digital Marketing</h3><p>Channels, techniques and strategy for the connected customer.</p><span class="card-meta">14 guides →</span></a><a class="card" href="/seo/"><span class="card-num">05</span><h3>Search Engine Optimisation (SEO)</h3><p>Earn the click: rank, relevance and authority in organic search.</p><span class="card-meta">22 guides →</span></a><a class="card" href="/ppc/"><span class="card-num">06</span><h3>Search Engine Marketing & PPC</h3><p>Buy the click profitably: paid search, shopping and display.</p><span class="card-meta">16 guides →</span></a><a class="card" href="/content-marketing/"><span class="card-num">07</span><h3>Content Marketing & Copywriting</h3><p>Ideas that attract, persuade and compound over time.</p><span class="card-meta">20 guides →</span></a><a class="card" href="/social-media-marketing/"><span class="card-num">08</span><h3>Social Media Marketing</h3><p>Community, content and paid social that build demand.</p><span class="card-meta">17 guides →</span></a><a class="card" href="/email-marketing/"><span class="card-num">09</span><h3>Email Marketing</h3><p>The highest-ROI channel, run as a system not a broadcast.</p><span class="card-meta">18 guides →</span></a><a class="card" href="/branding/"><span class="card-num">10</span><h3>Branding & Brand Management</h3><p>The meaning people attach to you — built deliberately.</p><span class="card-meta">20 guides →</span></a><a class="card" href="/advertising/"><span class="card-num">11</span><h3>Advertising & Media Planning</h3><p>Paid attention, planned and bought with discipline.</p><span class="card-meta">19 guides →</span></a><a class="card" href="/sales-conversion/"><span class="card-num">12</span><h3>Sales & Conversion Marketing</h3><p>Turn attention into pipeline, and pipeline into revenue.</p><span class="card-meta">20 guides →</span></a><a class="card" href="/marketing-analytics/"><span class="card-num">13</span><h3>Marketing Analytics & Measurement</h3><p>Prove what works, price what matters, improve what remains.</p><span class="card-meta">19 guides →</span></a><a class="card" href="/martech-ai/"><span class="card-num">14</span><h3>Marketing Technology & AI</h3><p>The stack, automation and intelligence behind modern marketing.</p><span class="card-meta">16 guides →</span></a><a class="card" href="/marketing-frameworks/"><span class="card-num">15</span><h3>Marketing Frameworks, Models & Theories</h3><p>The forty mental models strategists actually reuse.</p><span class="card-meta">20 guides →</span></a></div></section>
-    <section class="block split">
-      <div><h2>Start with a learning path</h2>
-      <ol class="paths">
-        <li><b>Foundations first:</b> <a href="/marketing-fundamentals/">Marketing Fundamentals</a> → <a href="/market-research/">Research &amp; Behaviour</a> → <a href="/marketing-strategy/">Strategy &amp; Planning</a></li>
-        <li><b>Go digital:</b> <a href="/digital-marketing/">Digital Marketing</a> → <a href="/seo/">SEO</a> → <a href="/content-marketing/">Content</a> → <a href="/social-media-marketing/">Social</a> → <a href="/email-marketing/">Email</a></li>
-        <li><b>Build the brand:</b> <a href="/branding/">Branding</a> → <a href="/advertising/">Advertising</a> → <a href="/sales-conversion/">Conversion</a> → <a href="/marketing-analytics/">Analytics</a></li>
-        <li><b>Think in models:</b> <a href="/marketing-frameworks/">Frameworks &amp; Theories</a> → <a href="/martech-ai/">Martech &amp; AI</a></li>
-      </ol></div>
-      <div><h2>Marketing by industry</h2><div class="chips"><a class="chiplink" href="/real-estate-marketing/">Real Estate Marketing</a><a class="chiplink" href="/healthcare-marketing/">Healthcare Marketing</a><a class="chiplink" href="/education-marketing/">Education Marketing</a><a class="chiplink" href="/hospitality-marketing/">Hospitality Marketing</a><a class="chiplink" href="/retail-marketing/">Retail Marketing</a><a class="chiplink" href="/restaurant-marketing/">Restaurant Marketing</a><a class="chiplink" href="/saas-marketing/">SaaS Marketing</a><a class="chiplink" href="/ecommerce-marketing/">Ecommerce Marketing</a><a class="chiplink" href="/financial-services-marketing/">Financial Services Marketing</a><a class="chiplink" href="/nonprofit-marketing/">Nonprofit Marketing</a><a class="chiplink" href="/tourism-marketing/">Tourism Marketing</a></div>
-      <h2 style="margin-top:1.2rem">By business type</h2><div class="chips"><a class="chiplink" href="/small-business-marketing/">Small Business Marketing</a><a class="chiplink" href="/startup-marketing/">Startup Marketing</a><a class="chiplink" href="/enterprise-marketing/">Enterprise Marketing</a><a class="chiplink" href="/local-business-marketing/">Local Business Marketing</a><a class="chiplink" href="/b2b-marketing/">B2B Marketing</a><a class="chiplink" href="/entrepreneur-marketing/">Entrepreneur Marketing</a></div></div>
-    </section>
-    <section class="block"><div class="sechead"><h2>Case studies</h2><a href="/case-studies/">All case studies →</a></div>
-      <div class="grid3"><a class="card" href="/spotify-wrapped/"><span class="card-num">Case</span><h3>Spotify Wrapped: turning user data into a personalised global event</h3><p>How personalised year-in-review content became the most imitated campaign format in music and beyond.</p><span class="card-meta">Tens of millions of shares per edition; widely copied across industries →</span></a><a class="card" href="/airbnb-belong/"><span class="card-num">Case</span><h3>Airbnb: from spare rooms to belonging</h3><p>Content, community photography and belonging narrative that made strangers trust strangers.</p><span class="card-meta">Category leadership; 100M+ nights trajectory; brand-owned vocabulary →</span></a><a class="card" href="/dollar-shave-club/"><span class="card-num">Case</span><h3>Dollar Shave Club: a $4,500 launch video</h3><p>Direct, funny performance creative plus subscription economics done right.</p><span class="card-meta">12,000 orders in 48 hours; Unilever acquisition for a reported $1B →</span></a></div></section>
-    <section class="block"><div class="sechead"><h2>From the journal</h2><a href="/blog/">All articles →</a></div>
-      <div class="grid3"><a class="card" href="/blog/marketing-vs-advertising/"><span class="card-num">Foundations</span><h3>Marketing vs Advertising: the difference that saves budgets</h3><p>Advertising is one instrument in the marketing orchestra. Here is how to stop confusing the two — and allocate accordingly.</p><span class="card-meta">Read article →</span></a><a class="card" href="/blog/first-90-days-marketing-role/"><span class="card-num">Careers</span><h3>Your first 90 days in a marketing role</h3><p>Audit, listen, quick wins, then strategy: a week-by-week plan for earning trust fast.</p><span class="card-meta">Read article →</span></a><a class="card" href="/blog/seo-in-age-of-ai-search/"><span class="card-num">SEO</span><h3>SEO in the age of AI search</h3><p>What changes when answers come before links — and what durable advantages remain.</p><span class="card-meta">Read article →</span></a></div></section>
-    <section class="block" id="editorial-standard"><div class="sechead"><h2>Evidence you can inspect</h2><a href="/about/">How we write →</a></div>
-      <p>Prepared by the Marketers Guide editorial team, this is a reference library rather than a stream of hot takes. Flagship guides show their reference edition, reading time and cited sources so you can check the evidence behind the advice.</p>
-      <div class="facts">
-        <div><b>Clear provenance</b><span>Organisation-level bylines identify the editorial team and the guide's place in the library.</span></div>
-        <div><b>Dated reference</b><span>The November 2026 edition is stated on flagship guides, articles and case studies.</span></div>
-        <div><b>Cited sources</b><span>Flagship guides list authoritative sources alongside definitions, methods and further reading.</span></div>
-        <div><b>Applied evidence</b><span>Worked examples and case studies connect frameworks to decisions, execution and results.</span></div>
-      </div></section>
-    <section class="block nl"><h2>Put the ideas to work</h2><p>Move from reference to action with practical templates, campaign evidence and the editorial standard behind the library.</p><div class="cta-links"><a href="/resources/">Browse practical templates →</a><a href="/case-studies/">Read case studies →</a><a href="/about/">How we write →</a></div></section>
-    <section class="block"><h2>How this library is organised</h2>
-      <p>Each discipline is a <b>landing page</b> (overview + navigation) → containing <b>pillar guides</b> (comprehensive topics) → supported by <b>focused pages</b> (single questions, methods, tools) → extended by <b>articles and case studies</b>. Every page links up to its parent and sideways to genuinely related ideas, so you can read linearly or follow curiosity.</p>
-      <p><a href="/sitemap/">Browse the full sitemap</a> · <a href="/resources/">Templates &amp; resources</a> · <a href="/about/">Editorial standard</a></p></section>
-  </div></main>
+<main id="app" aria-live="polite"><div class="wrap"><p>Loading the knowledge library…</p></div></main>
 
 <footer><div class="foot-grid">
-<div><h4>Disciplines 1-5</h4><a href="/marketing-fundamentals/">Marketing Fundamentals</a><a href="/marketing-strategy/">Strategy &amp; Planning</a><a href="/market-research/">Research &amp; Behaviour</a><a href="/digital-marketing/">Digital Marketing</a><a href="/seo/">SEO</a></div>
-<div><h4>Disciplines 6-10</h4><a href="/ppc/">SEM &amp; PPC</a><a href="/content-marketing/">Content &amp; Copywriting</a><a href="/social-media-marketing/">Social Media</a><a href="/email-marketing/">Email Marketing</a><a href="/branding/">Branding</a></div>
-<div><h4>Disciplines 11-15</h4><a href="/advertising/">Advertising</a><a href="/sales-conversion/">Sales &amp; Conversion</a><a href="/marketing-analytics/">Analytics</a><a href="/martech-ai/">Martech &amp; AI</a><a href="/marketing-frameworks/">Frameworks</a></div>
-<div><h4>Industries</h4><a href="/real-estate-marketing/">Real Estate</a><a href="/healthcare-marketing/">Healthcare</a><a href="/saas-marketing/">SaaS</a><a href="/ecommerce-marketing/">Ecommerce</a><a href="/restaurant-marketing/">Restaurants</a><a href="/nonprofit-marketing/">Nonprofit</a></div>
-<div><h4>Library</h4><a href="/case-studies/">Case Studies</a><a href="/blog/">Journal</a><a href="/resources/">Templates &amp; Resources</a><a href="/sitemap/">Sitemap</a><a href="/about/">How we write</a></div>
-</div><div class="foot-base">© <span id="year">2026</span> MarketersGuide.org — Understand Marketing. Master the Discipline. · <a href="/sitemap/" style="display:inline">Sitemap</a></div></footer>
+<div><h4>Disciplines 1–5</h4><a href="#/marketing-fundamentals/">Marketing Fundamentals</a><a href="#/marketing-strategy/">Strategy &amp; Planning</a><a href="#/market-research/">Research &amp; Behaviour</a><a href="#/digital-marketing/">Digital Marketing</a><a href="#/seo/">SEO</a></div>
+<div><h4>Disciplines 6–10</h4><a href="#/ppc/">SEM &amp; PPC</a><a href="#/content-marketing/">Content &amp; Copywriting</a><a href="#/social-media-marketing/">Social Media</a><a href="#/email-marketing/">Email Marketing</a><a href="#/branding/">Branding</a></div>
+<div><h4>Disciplines 11–15</h4><a href="#/advertising/">Advertising</a><a href="#/sales-conversion/">Sales &amp; Conversion</a><a href="#/marketing-analytics/">Analytics</a><a href="#/martech-ai/">Martech &amp; AI</a><a href="#/marketing-frameworks/">Frameworks</a></div>
+<div><h4>Industries</h4><a href="#/real-estate-marketing/">Real Estate</a><a href="#/healthcare-marketing/">Healthcare</a><a href="#/saas-marketing/">SaaS</a><a href="#/ecommerce-marketing/">Ecommerce</a><a href="#/restaurant-marketing/">Restaurants</a><a href="#/nonprofit-marketing/">Nonprofit</a></div>
+<div><h4>Library</h4><a href="#/case-studies/">Case Studies</a><a href="#/blog/">Journal</a><a href="#/resources/">Templates &amp; Resources</a><a href="#/sitemap/">Sitemap</a><a href="#/about/">How we write</a><a href="#/admin/">Contribute</a></div>
+</div><div class="foot-base">© <span id="year">2026</span> MarketersGuide.org — Understand Marketing. Master the Discipline. · <a href="#/sitemap/" style="display:inline">Sitemap</a></div></footer>
 
-<script type="module" src="/src/app.js?v=cc26d6b0a25c"></script>
-
-</body>
-</html>
+<script type="module" src="src/app.js"></script>

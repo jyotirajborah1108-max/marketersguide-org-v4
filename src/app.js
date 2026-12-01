@@ -1,4 +1,8 @@
-/* MarketersGuide.org — static-rendered pages with client-side enhancement. */
+/* MarketersGuide.org — single-file application shell (hash router + templates).
+   SEO: each route sets document.title, meta description, canonical-ish hash,
+   Open Graph tags and JSON-LD (Organization + BreadcrumbList + Article/FAQ).
+   Content: src/data.js (registry) + src/content.js (body generator).
+   Custom pages: localStorage "mg_custom_pages" via #/admin. */
 import { CATEGORIES, INDUSTRIES, BUSINESS_TYPES, CAREERS, CASE_STUDIES, BLOG_POSTS, slugify } from "./data.js";
 import { COLLECTION_GUIDES } from "./collections.js";
 import { LIBRARY_POSTS } from "./library-posts.js";
@@ -14,15 +18,12 @@ function relatedPostsFor(catSlug, n=3){
 import { directAnswer, keyConcepts, stepsFor, examplesFor, mistakesFor, faqsFor, openerFor, topicMeta, relatedTopics, LIBRARY_EDITION, authorityLinks } from "./content.js";
 import { getGuide } from "./guides.js";
 
-const isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
 const $ = (s, r=document) => r.querySelector(s);
-let app = isBrowser ? $("#app") : { innerHTML:"", querySelectorAll:()=>[] };
-let seoOutput = null;
-const DOMAIN = "https://marketersguide.org";
+const app = $("#app");
+const DOMAIN = "https://marketersguide.org/";
 
 /* ---------- custom pages (admin CMS, localStorage) ---------- */
 function getCustom(){
-  if (!isBrowser) return [];
   try { return JSON.parse(localStorage.getItem("mg_custom_pages") || "[]"); } catch { return []; }
 }
 function topicIndex(){
@@ -38,19 +39,14 @@ function topicIndex(){
 /* ---------- SEO ---------- */
 const OG_IMAGE = "https://user.uploads.dev/file/88e5e75d925699792209fc3c3937100f.jpg";
 function setSEO({ title, description, path, jsonLd }){
-  if (seoOutput){ seoOutput = { title, description, path, jsonLd }; return; }
   document.title = title;
   let m = document.querySelector('meta[name="description"]');
   if (!m){ m = document.createElement("meta"); m.name = "description"; document.head.appendChild(m); }
   m.content = description;
   let c = document.querySelector('link[rel="canonical"]');
   if (!c){ c = document.createElement("link"); c.rel = "canonical"; document.head.appendChild(c); }
-  c.href = DOMAIN + path;
-  const pathname = new URL(path, DOMAIN).pathname;
-  let robots = document.querySelector('meta[name="robots"]');
-  if (!robots){ robots = document.createElement("meta"); robots.name = "robots"; document.head.appendChild(robots); }
-  robots.content = ["/search/", "/admin/", "/404/"].includes(pathname) ? "noindex,follow" : "index,follow";
-  const og = [["og:title",title],["og:description",description],["og:type","article"],["og:url",DOMAIN+path],["og:site_name","MarketersGuide.org"],["og:image",OG_IMAGE]];
+  c.href = DOMAIN + "#" + path;
+  const og = [["og:title",title],["og:description",description],["og:type","article"],["og:url",DOMAIN+"#"+path],["og:site_name","MarketersGuide.org"],["og:image",OG_IMAGE]];
   for (const [p,content] of og){ let t = document.querySelector(`meta[property="${p}"]`); if(!t){ t=document.createElement("meta"); t.setAttribute("property",p); document.head.appendChild(t);} t.content = content; }
   const tw = [["twitter:card","summary_large_image"],["twitter:title",title],["twitter:description",description],["twitter:image",OG_IMAGE]];
   for (const [n,content] of tw){ let t = document.querySelector(`meta[name="${n}"]`); if(!t){ t=document.createElement("meta"); t.name = n; document.head.appendChild(t);} t.content = content; }
@@ -58,17 +54,17 @@ function setSEO({ title, description, path, jsonLd }){
   if (jsonLd){ const s = document.createElement("script"); s.type = "application/ld+json"; s.id = "jsonld"; s.textContent = JSON.stringify(jsonLd); document.head.appendChild(s); }
   window.scrollTo({top:0});
 }
-const orgLd = { "@context":"https://schema.org", "@type":"Organization", name:"Marketers Guide", url:DOMAIN+"/", slogan:"Understand Marketing. Master the Discipline.", sameAs:[] };
+const orgLd = { "@context":"https://schema.org", "@type":"Organization", name:"Marketers Guide", url:DOMAIN, slogan:"Understand Marketing. Master the Discipline.", sameAs:[] };
 function crumbLd(items){
-  return [orgLd, { "@context":"https://schema.org", "@type":"BreadcrumbList", itemListElement: items.map((it,i)=>({ "@type":"ListItem", position:i+1, name:it.name, item:DOMAIN+it.path })) }];
+  return [orgLd, { "@context":"https://schema.org", "@type":"BreadcrumbList", itemListElement: items.map((it,i)=>({ "@type":"ListItem", position:i+1, name:it.name, item:DOMAIN+"#"+it.path })) }];
 }
 
 /* ---------- shared chrome ---------- */
 function catCard(c){
-  return `<a class="card" href="/${c.slug}/"><span class="card-num">${c.num}</span><h3>${c.title}</h3><p>${c.tagline}</p><span class="card-meta">${c.topics.length} guides →</span></a>`;
+  return `<a class="card" href="#/${c.slug}/"><span class="card-num">${c.num}</span><h3>${c.title}</h3><p>${c.tagline}</p><span class="card-meta">${c.topics.length} guides →</span></a>`;
 }
 function topicLink(cat, t){
-  return `<a class="chiplink" href="/${cat.slug}/${slugify(t)}/">${t}</a>`;
+  return `<a class="chiplink" href="#/${cat.slug}/${slugify(t)}/">${t}</a>`;
 }
 function breadcrumbs(items){
   return `<nav class="crumbs" aria-label="Breadcrumb"><ol>${items.map((it,i)=>`<li>${it.href?`<a href="${it.href}">${it.name}</a>`:`<span aria-current="page">${it.name}</span>`}${i<items.length-1?'<span class="sep">›</span>':""}</li>`).join("")}</ol></nav>`;
@@ -76,8 +72,12 @@ function breadcrumbs(items){
 function faqBlock(faqs){
   return `<section class="block"><h2 id="faqs">Frequently asked questions</h2><div class="faqs">${faqs.map(f=>`<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("")}</div></section>`;
 }
-function libraryCta(){
-  return `<section class="block nl"><h2>Put the ideas to work</h2><p>Move from reference to action with practical templates, campaign evidence and the editorial standard behind the library.</p><div class="cta-links"><a href="/resources/">Browse practical templates →</a><a href="/case-studies/">Read case studies →</a><a href="/about/">How we write →</a></div></section>`;
+function newsletter(){
+  return `<section class="block nl"><h2>The Marketer's Briefing</h2><p>One practical marketing lesson per week. No spam, unsubscribe anytime.</p><form id="nlForm"><input id="nlEmail" type="email" required placeholder="you@company.com" aria-label="Email address"><button type="submit">Notify me</button></form><p class="tiny" id="nlMsg">Demo signup — this demo stores your address only in this browser. Connect an email provider to send real issues.</p></section>`;
+}
+function bindNewsletter(){
+  const f = $("#nlForm"); if(!f) return;
+  f.addEventListener("submit", e => { e.preventDefault(); const v = $("#nlEmail").value; try{ const l = JSON.parse(localStorage.getItem("mg_newsletter_list")||"[]"); l.push({email:v, at:new Date().toISOString()}); localStorage.setItem("mg_newsletter_list", JSON.stringify(l)); }catch{} $("#nlMsg").textContent = "Saved in this browser's demo list ("+v+"). Wire an email provider in bindNewsletter() to send real issues."; f.reset(); });
 }
 
 /* ---------- pages ---------- */
@@ -85,7 +85,7 @@ function renderHome(){
   const total = CATEGORIES.reduce((a,c)=>a+c.topics.length,0);
   setSEO({ title:"MarketersGuide.org — Understand Marketing. Master the Discipline.", path:"/",
     description:`The complete guide to marketing knowledge: 15 disciplines, ${total} guides, frameworks, industry playbooks, case studies and templates.`,
-    jsonLd:[orgLd,{"@context":"https://schema.org","@type":"WebSite",name:"MarketersGuide.org",url:DOMAIN+"/",potentialAction:{"@type":"SearchAction",target:DOMAIN+"/search/?q={query}", "query-input":"required name=query"}}] });
+    jsonLd:[orgLd,{"@context":"https://schema.org","@type":"WebSite",name:"MarketersGuide.org",url:DOMAIN,potentialAction:{"@type":"SearchAction",target:DOMAIN+"#/search?q={query}", "query-input":"required name=query"}}] });
   app.innerHTML = `
   <section class="hero"><div class="wrap">
     <p class="eyebrow">The complete marketing knowledge platform</p>
@@ -95,47 +95,32 @@ function renderHome(){
     <div class="hero-stats"><div><b>15</b><span>disciplines</span></div><div><b>${total}</b><span>knowledge guides</span></div><div><b>25</b><span>industry playbooks</span></div><div><b>${BLOG_POSTS.length}</b><span>journal articles</span></div></div>
   </div></section>
   <div class="wrap">
-    <section class="block" id="start-here"><div class="sechead"><h2>Start here: three essential guides</h2><a href="/sitemap/">Browse all ${total} guides →</a></div>
-      <p>New to the library? These three flagship guides show how to connect an offer to its market, organise search demand and judge the cost of growth.</p>
-      <div class="grid3">
-        <a class="card" href="/marketing-fundamentals/marketing-mix-4ps/"><span class="card-num">Foundations</span><h3>Marketing Mix (4Ps)</h3><p>Audit product, price, place and promotion as one coherent system, then find the lever constraining growth.</p><span class="card-meta">Read the flagship guide →</span></a>
-        <a class="card" href="/seo/keyword-clustering/"><span class="card-num">SEO</span><h3>Keyword Clustering</h3><p>Use SERP overlap to group keywords by intent, choose one parent URL and prevent cannibalisation.</p><span class="card-meta">Read the flagship guide →</span></a>
-        <a class="card" href="/marketing-analytics/customer-acquisition-cost/"><span class="card-num">Analytics</span><h3>Customer Acquisition Cost</h3><p>Count the full cost of winning a customer, judge payback and LTV:CAC, and lower CAC structurally.</p><span class="card-meta">Read the flagship guide →</span></a>
-      </div></section>
-    <section class="block"><div class="sechead"><h2>Explore the 15 disciplines</h2><a href="/sitemap/">Full sitemap →</a></div>
+    <section class="block"><div class="sechead"><h2>Explore the 15 disciplines</h2><a href="#/sitemap/">Full sitemap →</a></div>
       <div class="grid">${CATEGORIES.map(catCard).join("")}</div></section>
     <section class="block split">
       <div><h2>Start with a learning path</h2>
       <ol class="paths">
-        <li><b>Foundations first:</b> <a href="/marketing-fundamentals/">Marketing Fundamentals</a> → <a href="/market-research/">Research &amp; Behaviour</a> → <a href="/marketing-strategy/">Strategy &amp; Planning</a></li>
-        <li><b>Go digital:</b> <a href="/digital-marketing/">Digital Marketing</a> → <a href="/seo/">SEO</a> → <a href="/content-marketing/">Content</a> → <a href="/social-media-marketing/">Social</a> → <a href="/email-marketing/">Email</a></li>
-        <li><b>Build the brand:</b> <a href="/branding/">Branding</a> → <a href="/advertising/">Advertising</a> → <a href="/sales-conversion/">Conversion</a> → <a href="/marketing-analytics/">Analytics</a></li>
-        <li><b>Think in models:</b> <a href="/marketing-frameworks/">Frameworks &amp; Theories</a> → <a href="/martech-ai/">Martech &amp; AI</a></li>
+        <li><b>Foundations first:</b> <a href="#/marketing-fundamentals/">Marketing Fundamentals</a> → <a href="#/market-research/">Research &amp; Behaviour</a> → <a href="#/marketing-strategy/">Strategy &amp; Planning</a></li>
+        <li><b>Go digital:</b> <a href="#/digital-marketing/">Digital Marketing</a> → <a href="#/seo/">SEO</a> → <a href="#/content-marketing/">Content</a> → <a href="#/social-media-marketing/">Social</a> → <a href="#/email-marketing/">Email</a></li>
+        <li><b>Build the brand:</b> <a href="#/branding/">Branding</a> → <a href="#/advertising/">Advertising</a> → <a href="#/sales-conversion/">Conversion</a> → <a href="#/marketing-analytics/">Analytics</a></li>
+        <li><b>Think in models:</b> <a href="#/marketing-frameworks/">Frameworks &amp; Theories</a> → <a href="#/martech-ai/">Martech &amp; AI</a></li>
       </ol></div>
-      <div><h2>Marketing by industry</h2><div class="chips">${INDUSTRIES.map(i=>`<a class="chiplink" href="/${i.slug}/">${i.title}</a>`).join("")}</div>
-      <h2 style="margin-top:1.2rem">By business type</h2><div class="chips">${BUSINESS_TYPES.map(i=>`<a class="chiplink" href="/${i.slug}/">${i.title}</a>`).join("")}</div></div>
+      <div><h2>Marketing by industry</h2><div class="chips">${INDUSTRIES.map(i=>`<a class="chiplink" href="#/${i.slug}/">${i.title}</a>`).join("")}</div>
+      <h2 style="margin-top:1.2rem">By business type</h2><div class="chips">${BUSINESS_TYPES.map(i=>`<a class="chiplink" href="#/${i.slug}/">${i.title}</a>`).join("")}</div></div>
     </section>
-    <section class="block"><div class="sechead"><h2>Case studies</h2><a href="/case-studies/">All case studies →</a></div>
+    <section class="block"><div class="sechead"><h2>Case studies</h2><a href="#/case-studies/">All case studies →</a></div>
       <div class="grid3">${CASE_STUDIES.slice(0,3).map(caseCard).join("")}</div></section>
-    <section class="block"><div class="sechead"><h2>From the journal</h2><a href="/blog/">All articles →</a></div>
+    <section class="block"><div class="sechead"><h2>From the journal</h2><a href="#/blog/">All articles →</a></div>
       <div class="grid3">${BLOG_POSTS.slice(0,3).map(blogCard).join("")}</div></section>
-    <section class="block" id="editorial-standard"><div class="sechead"><h2>Evidence you can inspect</h2><a href="/about/">How we write →</a></div>
-      <p>Prepared by the Marketers Guide editorial team, this is a reference library rather than a stream of hot takes. Flagship guides show their reference edition, reading time and cited sources so you can check the evidence behind the advice.</p>
-      <div class="facts">
-        <div><b>Clear provenance</b><span>Organisation-level bylines identify the editorial team and the guide's place in the library.</span></div>
-        <div><b>Dated reference</b><span>The ${LIBRARY_EDITION} edition is stated on flagship guides, articles and case studies.</span></div>
-        <div><b>Cited sources</b><span>Flagship guides list authoritative sources alongside definitions, methods and further reading.</span></div>
-        <div><b>Applied evidence</b><span>Worked examples and case studies connect frameworks to decisions, execution and results.</span></div>
-      </div></section>
-    ${libraryCta()}
+    ${newsletter()}
     <section class="block"><h2>How this library is organised</h2>
       <p>Each discipline is a <b>landing page</b> (overview + navigation) → containing <b>pillar guides</b> (comprehensive topics) → supported by <b>focused pages</b> (single questions, methods, tools) → extended by <b>articles and case studies</b>. Every page links up to its parent and sideways to genuinely related ideas, so you can read linearly or follow curiosity.</p>
-      <p><a href="/sitemap/">Browse the full sitemap</a> · <a href="/resources/">Templates &amp; resources</a> · <a href="/about/">Editorial standard</a></p></section>
+      <p><a href="#/sitemap/">Browse the full sitemap</a> · <a href="#/resources/">Templates &amp; resources</a> · <a href="#/admin/">Contribute via the admin</a></p></section>
   </div>`;
-  bindSearchHero();
+  bindSearchHero(); bindNewsletter();
 }
-function caseCard(cs){ return `<a class="card" href="/${cs.slug}/"><span class="card-num">Case</span><h3>${cs.title}</h3><p>${cs.description}</p><span class="card-meta">${cs.result} →</span></a>`; }
-function blogCard(b){ return `<a class="card" href="/blog/${b.slug}/"><span class="card-num">${b.tag}</span><h3>${b.title}</h3><p>${b.excerpt}</p><span class="card-meta">Read article →</span></a>`; }
+function caseCard(cs){ return `<a class="card" href="#/${cs.slug}/"><span class="card-num">Case</span><h3>${cs.title}</h3><p>${cs.description}</p><span class="card-meta">${cs.result} →</span></a>`; }
+function blogCard(b){ return `<a class="card" href="#/blog/${b.slug}/"><span class="card-num">${b.tag}</span><h3>${b.title}</h3><p>${b.excerpt}</p><span class="card-meta">Read article →</span></a>`; }
 
 function renderCategory(slug){
   const c = CATEGORIES.find(x => x.slug === slug); if (!c) return render404();
@@ -144,7 +129,7 @@ function renderCategory(slug){
   setSEO({ title:`${c.title} — Complete Guide | MarketersGuide.org`, path:`/${c.slug}/`,
     description:`${c.tagline} ${c.topics.length} in-depth guides: ${c.topics.slice(0,5).join(", ")} and more.`,
     jsonLd: crumbLd([{name:"Home",path:"/"},{name:c.title,path:`/${c.slug}/`}]) });
-  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:"/"},{name:c.title}])}
+  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:"#/"},{name:c.title}])}
   <p class="eyebrow">Discipline ${c.num} of 15</p><h1>${c.title}</h1>
   <p class="lede">${c.description}</p><p>${c.overview}</p>
   <div class="toc"><b>On this page</b> · <a href="#guides">All ${c.topics.length} guides</a> · <a href="#featured">Featured</a> · <a href="#faqx">FAQs</a> · <a href="#next">Keep learning</a></div>
@@ -152,61 +137,51 @@ function renderCategory(slug){
   <section class="block" id="featured"><div class="sechead"><h2>Featured guides</h2></div><div class="grid3">${c.topics.slice(0,3).map(t=>featTopic(c,t)).join("")}</div></section>
   <section class="block"><h2>How to use this discipline</h2><ol class="steps"><li><b>Read the overviews first</b> — the first three guides define the vocabulary everything else assumes.</li><li><b>Go deep on one problem</b> — pick the guide matching your current task, apply its steps, then return.</li><li><b>Connect sideways</b> — each guide links to the ${rel.title} discipline and other neighbours where ideas overlap.</li></ol></section>
   <section class="block" id="faqs"><h2 id="faqx">Frequently asked questions</h2><div class="faqs">
-    <details><summary>Where does ${c.title.toLowerCase()} sit in the marketing process?</summary><p>It sits between insight and execution: research feeds it, strategy directs it, and measurement proves it. Read it alongside <a href="/${rel.slug}/">${rel.title}</a> to see the handoffs.</p></details>
-    <details><summary>I'm a beginner — where do I start?</summary><p>Start with the first three guides listed above, then <a href="/marketing-fundamentals/">Marketing Fundamentals</a> if any vocabulary feels unfamiliar. Apply each guide to one real example as you read.</p></details>
+    <details><summary>Where does ${c.title.toLowerCase()} sit in the marketing process?</summary><p>It sits between insight and execution: research feeds it, strategy directs it, and measurement proves it. Read it alongside <a href="#/${rel.slug}/">${rel.title}</a> to see the handoffs.</p></details>
+    <details><summary>I'm a beginner — where do I start?</summary><p>Start with the first three guides listed above, then <a href="#/marketing-fundamentals/">Marketing Fundamentals</a> if any vocabulary feels unfamiliar. Apply each guide to one real example as you read.</p></details>
     <details><summary>How is this different from blog advice?</summary><p>These are structured reference guides: defined scope, prerequisites, steps, examples and further reading — designed to stay correct for years, not chase this week's tactic.</p></details></div></section>
   <section class="block" id="next"><h2>From the journal — ${c.title} in practice</h2><div class="grid3">${relatedPostsFor(c.slug,3).map(blogCard).join("")}</div>
-  <p class="tiny"><a href="/blog/">All journal articles →</a></p></section>
+  <p class="tiny"><a href="#/blog/">All journal articles →</a></p></section>
   <section class="block" id="next2"><h2>Keep learning</h2><div class="grid">${[rel, CATEGORIES[(CATEGORIES.indexOf(c)+1)%CATEGORIES.length]].map(catCard).join("")}</div>
-  <p class="tiny">Other disciplines: ${others.slice(0,8).map(o=>`<a href="/${o.slug}/">${o.title}</a>`).join(" · ")} · <a href="/sitemap/">full sitemap</a></p></section></div>`;
+  <p class="tiny">Other disciplines: ${others.slice(0,8).map(o=>`<a href="#/${o.slug}/">${o.title}</a>`).join(" · ")} · <a href="#/sitemap/">full sitemap</a></p></section></div>`;
+  bindNewsletter();
 }
 function featTopic(c,t){
-  return `<a class="card" href="/${c.slug}/${slugify(t)}/"><h3>${t}</h3><p>${directAnswer(t,c).slice(0,140)}…</p><span class="card-meta">Read guide →</span></a>`;
+  return `<a class="card" href="#/${c.slug}/${slugify(t)}/"><h3>${t}</h3><p>${directAnswer(t,c).slice(0,140)}…</p><span class="card-meta">Read guide →</span></a>`;
 }
 
-function sectionsWithIds(sections){
-  const used = new Set();
-  return sections.map(section => {
-    const base = `sec-${slugify(section.h).slice(0,24)}`;
-    let id = base;
-    let suffix = 2;
-    while (used.has(id)) id = `${base}-${suffix++}`;
-    used.add(id);
-    return { ...section, id };
-  });
-}
 function renderTopic(catSlug, topicSlug){
   const idx = topicIndex(); const e = idx.get(catSlug + "/" + topicSlug);
-  if (!e) return render404();
+  if (!e) return renderCollection(catSlug, topicSlug);
   const { category:c, topic:t, custom } = e;
   const meta = topicMeta(t,c);
   const body = custom?.body;
   const g = body ? null : getGuide(c.slug, slugify(t));
-  const sections = g ? sectionsWithIds([...g.sections, ...(g.deep||[])]) : [];
   const concepts = g ? [] : keyConcepts(t), steps = g ? [] : stepsFor(t), exs = g ? [] : examplesFor(t,c), errs = g ? [] : mistakesFor(t);
   const faqs = g ? [...g.faqs, ...(g.faqs_extra || [])] : faqsFor(t,c);
   const rel = relatedTopics(t,c,CATEGORIES);
   const dates = "Reference edition · " + LIBRARY_EDITION;
   const kind = g ? "In-depth flagship guide" : custom ? "Community-contributed guide" : "Knowledge guide";
-  const whenBase = g ? "Written " + LIBRARY_EDITION + " with cited sources" : custom ? "Community-contributed guide" : dates;
+  const whenBase = g ? "Written " + LIBRARY_EDITION + " with cited sources" : custom ? "Contributed via the admin demo" : dates;
   const readMins = g ? Math.max(4, Math.round([...g.intro, ...g.sections.map(s=>s.body), ...(g.deep||[]).map(s=>s.body)].join(" ").split(" ").length / 200)) : null;
   const when = readMins ? whenBase + " · " + readMins + " min read" : whenBase;
   setSEO({ title:meta.title, path:`/${c.slug}/${slugify(t)}/`, description:meta.description,
     jsonLd:[...crumbLd([{name:"Home",path:"/"},{name:c.title,path:`/${c.slug}/`},{name:t,path:`/${c.slug}/${slugify(t)}/`}]),
       {"@context":"https://schema.org","@type":"Article",headline:t,author:{"@type":"Organization",name:"Marketers Guide"},about:c.title},
       {"@context":"https://schema.org","@type":"FAQPage",mainEntity:faqs.map(f=>({"@type":"Question",name:f.q,acceptedAnswer:{"@type":"Answer",text:f.a}}))}] });
-  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"/"},{name:c.title,href:`/${c.slug}/`},{name:t}])}
+  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"#/"},{name:c.title,href:`#/${c.slug}/`},{name:t}])}
   <p class="eyebrow">${c.title}</p><h1>${t}</h1>
   ${byline(kind, when)}
   <div class="answer"><b>In brief:</b> ${body ? esc(body).split("\n")[0] : g ? esc(g.intro[0]) : directAnswer(t,c)}</div>
   ${g ? "" : `<p class="opener">${openerFor(t)}</p>`}
-  <nav class="toc" aria-label="Table of contents"><b>Contents</b> · ${g ? sections.map(s=>`<a href="#${s.id}">${esc(s.h)}</a>`).join(" · ") + ' · <a href="#howto">Method</a>' + (g.examples ? ' · <a href="#examples">Examples</a>' : '') + (g.toolkit ? ' · <a href="#toolkit">Toolkit</a>' : '') + ' · <a href="#mistakes">Mistakes</a>' : '<a href="#what">What it is</a> · <a href="#concepts">Key concepts</a> · <a href="#howto">How to apply it</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a>'} · <a href="#faqs">FAQs</a> · <a href="#read">Further reading</a></nav>
+  <nav class="toc" aria-label="Table of contents"><b>Contents</b> · ${g ? g.sections.map(s=>`<a href="#sec-${slugify(s.h).slice(0,24)}">${esc(s.h)}</a>`).join(" · ") + ((g.deep||[]).map(s=>` · <a href="#sec-${slugify(s.h).slice(0,24)}">${esc(s.h)}</a>`).join("")) + ' · <a href="#howto">Method</a>' + (g.examples ? ' · <a href="#examples">Examples</a>' : '') + (g.toolkit ? ' · <a href="#toolkit">Toolkit</a>' : '') + ' · <a href="#mistakes">Mistakes</a>' : '<a href="#what">What it is</a> · <a href="#concepts">Key concepts</a> · <a href="#howto">How to apply it</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a>'} · <a href="#faqs">FAQs</a> · <a href="#read">Further reading</a></nav>
   ${body ? `<section class="block"><div class="prose">${esc(body).replace(/\n/g,"<br>")}</div></section>` : g ? `
-  ${g.intro.slice(1).map(p=>`<p>${esc(p)}</p>`).join("")}
+  ${g.intro.slice(1).map(p=>`<p>${rich(p)}</p>`).join("")}
   ${g.keyPoints ? `<div class="answer"><b>Key takeaways</b><ul>${g.keyPoints.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
-  ${sections.map(s=>`<section class="block" id="${s.id}"><h2>${esc(s.h)}</h2><p>${esc(s.body)}</p></section>`).join("")}
+  ${g.sections.map(s=>`<section class="block" id="sec-${slugify(s.h).slice(0,24)}"><h2>${esc(s.h)}</h2><p>${rich(s.body)}</p></section>`).join("")}
+  ${(g.deep||[]).map(s=>`<section class="block" id="sec-${slugify(s.h).slice(0,24)}"><h2>${esc(s.h)}</h2><p>${rich(s.body)}</p></section>`).join("")}
   <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps">${g.steps.map(([k,v])=>`<li><b>${esc(k)}.</b> ${esc(v)}</li>`).join("")}</ol></section>
-  ${g.examples ? `<section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3><p>${esc(x.body)}</p>`).join("")}</section>` : ""}
+  ${g.examples ? `<section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3><p>${rich(x.body)}</p>`).join("")}</section>` : ""}
   ${g.toolkit ? `<section class="block" id="toolkit"><h2>Toolkit and templates</h2><ul class="ticks">${g.toolkit.map(([k,v])=>`<li><b>${esc(k)}.</b> ${esc(v)}</li>`).join("")}</ul></section>` : ""}
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn">${g.mistakes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
   <section class="block"><h2>Sources</h2><ul class="ticks">${g.sources.map(s=>`<li><a href="${s.url}" rel="noopener nofollow">${esc(s.label)}</a></li>`).join("")}</ul></section>` : `
@@ -218,21 +193,24 @@ function renderTopic(catSlug, topicSlug){
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn">${errs.map(x=>`<li>${x}</li>`).join("")}</ul></section>`}
   ${faqBlock(faqs)}
   <section class="block" id="read"><h2>Related guides</h2>
-  <p>Continue inside <a href="/${c.slug}/">${c.title}</a>: ${rel.slice(0,3).map(r=>`<a href="/${r.category.slug}/${slugify(r.topic)}/">${r.topic}</a>`).join(", ")} — each builds on this page with a narrower job to be done.</p>
+  <p>Continue inside <a href="#/${c.slug}/">${c.title}</a>: ${rel.slice(0,3).map(r=>`<a href="#/${r.category.slug}/${slugify(r.topic)}/">${r.topic}</a>`).join(", ")} — each builds on this page with a narrower job to be done.</p>
   <div class="chips">${rel.map(r=>topicLink(r.category,r.topic)).join("")}</div>
-  <p class="tiny">Parent discipline: <a href="/${c.slug}/">${c.title}</a> · ${custom ? "Community-contributed guide." : g ? "Flagship guide with cited sources." : "Part of the structured knowledge library."} <a href="/sitemap/">Sitemap</a></p></section>
+  <p class="tiny">Parent discipline: <a href="#/${c.slug}/">${c.title}</a> · ${custom ? "Community-contributed guide (via admin)." : g ? "Flagship guide with cited sources." : "Part of the structured knowledge library."} <a href="#/sitemap/">Sitemap</a></p></section>
   <section class="block" id="journal"><h2>Deeper reading from the journal</h2><div class="grid3">${relatedPostsFor(c.slug,3).map(blogCard).join("")}</div></section>
   ${furtherReading(c)}
-  ${libraryCta()}</div>`;
+  ${newsletter()}</div>`;
+  bindNewsletter();
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+function rich(s){ return esc(s).replace(/\[([^\]\n]+)\]\(#\/([a-z0-9\/\-?=&#;%.+_~:]+)\)/g, (m,t,p)=>`<a href="#/${p}">${t}</a>`); }
+const POST_DEEP_LINKS = {"topical-authority-playbook":["#/seo/seo-tools/","SEO tools guide"],"seo-in-age-of-ai-search":["#/martech-ai/ai-seo-tools/","AI SEO tools guide"],"welcome-sequence-maths":["#/email-marketing/email-marketing-software/","email marketing software guide"],"deliverability-basics":["#/email-marketing/email-marketing-software/","email software shortlist"],"dashboards-that-decide":["#/marketing-analytics/customer-acquisition-cost/","customer acquisition cost guide"],"full-funnel-tracking":["#/digital-marketing/digital-marketing-tools/","digital marketing tools guide"],"channel-focus":["#/digital-marketing/digital-marketing-tools/","digital marketing tools guide"],"organic-social-truth":["#/social-media-marketing/social-media-marketing-tools/","social media marketing tools guide"],"creator-whitelisting":["#/social-media-marketing/social-media-marketing-tools/","creator and whitelisting tools guide"],"incrementality-explained":["#/marketing-analytics/customer-acquisition-cost/","customer acquisition cost guide"],"ai-content-workflow":["#/martech-ai/ai-marketing-tools/","AI marketing tools guide"],"stack-before-ai":["#/martech-ai/ai-marketing-tools/","AI marketing tools guide"],"search-intent-mismatch":["#/martech-ai/ai-seo-tools/","AI SEO tools guide"],"strategy-vs-plan":["#/marketing-strategy/marketing-audit/","marketing audit guide"],"swot-to-decision":["#/marketing-strategy/marketing-audit/","marketing audit guide"]};
 function byline(kind, when){
-  return `<p class="byline">By the <b>Marketers Guide editorial team</b> · ${kind} · ${when} · <a href="/about/">how we write and review</a></p>`;
+  return `<p class="byline">By the <b>Marketers Guide editorial team</b> · ${kind} · ${when} · <a href="#/about/">how we write and review</a></p>`;
 }
 function furtherReading(c){
   const auth = authorityLinks(c.slug);
   const total = CATEGORIES.reduce((x,y)=>x+y.topics.length,0);
-  return `<section class="block"><h2>Further reading</h2><ul class="ticks"><li>Parent hub: <a href="/${c.slug}/">${c.title}</a> — ${esc(c.tagline.toLowerCase())}</li>${auth.map(a=>`<li>External authority: <a href="${a.url}" rel="noopener nofollow">${esc(a.label)}</a></li>`).join("")}<li>Full index: <a href="/sitemap/">sitemap of all ${total} guides</a></li></ul></section>`;
+  return `<section class="block"><h2>Further reading</h2><ul class="ticks"><li>Parent hub: <a href="#/${c.slug}/">${c.title}</a> — ${esc(c.tagline.toLowerCase())}</li>${auth.map(a=>`<li>External authority: <a href="${a.url}" rel="noopener nofollow">${esc(a.label)}</a></li>`).join("")}<li>Full index: <a href="#/sitemap/">sitemap of all ${total} guides</a></li></ul></section>`;
 }
 
 /* collection items: industries / business types / careers */
@@ -253,7 +231,7 @@ function renderCollection(a, b){
       if (g) return renderCollectionGuide(it, col, g);
       const rel = CATEGORIES.slice(0,4);
       setSEO({ title:`${it.title} — Complete Guide | MarketersGuide.org`, path:`/${it.slug}/`, description:`${it.description} Strategy, channels, tactics and measurement for ${it.title}.`, jsonLd: crumbLd([{name:"Home",path:"/"},{name:it.title,path:`/${it.slug}/`}]) });
-      app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"/"},{name:col.parent},{name:it.title}])}
+      app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"#/"},{name:col.parent},{name:it.title}])}
       <p class="eyebrow">${col.kind}</p><h1>${it.title}</h1><div class="answer"><b>In brief:</b> ${it.description}</div>
       <section class="block"><h2>Strategy for ${it.title.toLowerCase()}</h2><ol class="steps">
       <li><b>Define the buyer and the job.</b> Who decides, who influences, what triggers the search — written as one persona plus one journey.</li>
@@ -280,7 +258,6 @@ function relatedPostsForCollection(it, n=3){
   return [...BLOG_POSTS].sort((a,b)=>score(b)-score(a)).slice(0,n);
 }
 function renderCollectionGuide(it, col, g){
-  const sections = sectionsWithIds(g.sections);
   const rel = CATEGORIES.slice(0,4);
   const words = [...g.intro, ...g.sections.map(s=>s.body)].join(" ").split(" ").length + 400;
   setSEO({ title:`${it.title} — Complete Guide | MarketersGuide.org`, path:`/${it.slug}/`,
@@ -289,31 +266,32 @@ function renderCollectionGuide(it, col, g){
       .map(x=>x),
       {"@context":"https://schema.org","@type":"Article",headline:it.title,author:{"@type":"Organization",name:"Marketers Guide"},about:col.kind},
       {"@context":"https://schema.org","@type":"FAQPage",mainEntity:g.faqs.map(f=>({"@type":"Question",name:f.q,acceptedAnswer:{"@type":"Answer",text:f.a}}))}] });
-  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"/"},{name:col.parent},{name:it.title}])}
+  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"#/"},{name:col.parent},{name:it.title}])}
   <p class="eyebrow">${col.kind}</p><h1>${it.title}</h1>
   ${byline("In-depth industry guide", "Written " + LIBRARY_EDITION + " · " + words + " words")}
   <div class="answer"><b>In brief:</b> ${esc(g.intro[0])}</div>
-  <p>${esc(g.intro[1])}</p>
-  <nav class="toc" aria-label="Table of contents"><b>Contents</b> · ${sections.map(s=>`<a href="#${s.id}">${esc(s.h)}</a>`).join(" · ")} · <a href="#howto">Method</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a> · <a href="#faqs">FAQs</a></nav>
-  ${sections.map(s=>`<section class="block" id="${s.id}"><h2>${esc(s.h)}</h2><p>${esc(s.body)}</p></section>`).join("")}
+  <p>${rich(g.intro[1])}</p>
+  <nav class="toc" aria-label="Table of contents"><b>Contents</b> · ${g.sections.map(s=>`<a href="#sec-${slugify(s.h).slice(0,24)}">${esc(s.h)}</a>`).join(" · ")} · <a href="#howto">Method</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a> · <a href="#faqs">FAQs</a></nav>
+  ${g.sections.map(s=>`<section class="block" id="sec-${slugify(s.h).slice(0,24)}"><h2>${esc(s.h)}</h2><p>${rich(s.body)}</p></section>`).join("")}
   <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps">${g.steps.map(([k,v])=>`<li><b>${esc(k)}.</b> ${esc(v)}</li>`).join("")}</ol></section>
-  <section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3><p>${esc(x.body)}</p>`).join("")}</section>
+  <section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3><p>${rich(x.body)}</p>`).join("")}</section>
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn">${g.mistakes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
   ${faqBlock(g.faqs)}
   <section class="block"><h2>Sources</h2><ul class="ticks">${g.sources.map(s=>`<li><a href="${s.url}" rel="noopener nofollow">${esc(s.label)}</a></li>`).join("")}</ul></section>
   <section class="block" id="journal"><h2>Deeper reading from the journal</h2><div class="grid3">${relatedPostsForCollection(it,3).map(blogCard).join("")}</div></section>
   <section class="block"><h2>Connected disciplines</h2><div class="grid">${rel.map(catCard).join("")}</div></section>
-  ${libraryCta()}</div>`;
+  ${newsletter()}</div>`;
+  bindNewsletter();
 }
 
 function renderCaseIndex(){
   setSEO({ title:"Marketing Case Studies — MarketersGuide.org", path:"/case-studies/", description:"Campaign breakdowns: objectives, strategy, execution, results and takeaways.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Case studies",path:"/case-studies/"}]) });
-  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:"/"},{name:"Case studies"}])}<h1>Marketing case studies</h1><p class="lede">Objectives, strategy, execution, results and the lesson worth stealing — in five minutes each.</p><div class="grid">${CASE_STUDIES.map(caseCard).join("")}</div></div>`;
+  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:"#/"},{name:"Case studies"}])}<h1>Marketing case studies</h1><p class="lede">Objectives, strategy, execution, results and the lesson worth stealing — in five minutes each.</p><div class="grid">${CASE_STUDIES.map(caseCard).join("")}</div></div>`;
 }
 function renderCase(slug){
   const cs = CASE_STUDIES.find(x=>x.slug===slug); if(!cs) return render404();
   setSEO({ title:`${cs.title} | MarketersGuide.org`, path:`/${cs.slug}/`, description:`${cs.description} Objective: ${cs.objective}. Result: ${cs.result}.`, jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Case studies",path:"/case-studies/"},{name:cs.title,path:`/${cs.slug}/`}]) });
-  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"/"},{name:"Case studies",href:"/case-studies/"},{name:cs.company}])}
+  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"#/"},{name:"Case studies",href:"#/case-studies/"},{name:cs.company}])}
   <p class="eyebrow">Case study · ${cs.company}</p><h1>${cs.title}</h1>
   ${byline("Case study", "Written " + LIBRARY_EDITION)}
   <div class="facts"><div><b>Objective</b><span>${cs.objective}</span></div><div><b>Result</b><span>${cs.result}</span></div></div>
@@ -324,58 +302,54 @@ function renderCase(slug){
 }
 function renderBlogIndex(){
   setSEO({ title:"Journal — MarketersGuide.org", path:"/blog/", description:"Editorial analysis: strategy notes, measurement, AI search, careers and craft.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Journal",path:"/blog/"}]) });
-  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:"/"},{name:"Journal"}])}<h1>Journal</h1><p class="lede">Editorial thinking that complements the reference library — slower, opinionated, practical.</p><div class="grid">${BLOG_POSTS.map(blogCard).join("")}</div></div>`;
+  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:"#/"},{name:"Journal"}])}<h1>Journal</h1><p class="lede">Editorial thinking that complements the reference library — slower, opinionated, practical.</p><div class="grid">${BLOG_POSTS.map(blogCard).join("")}</div></div>`;
 }
 function renderBlogPost(slug){
   const b = BLOG_POSTS.find(x=>x.slug===slug); if(!b) return render404();
   const pillar = pillarOfPost(b);
   const pillarCat = CATEGORIES.find(c=>c.slug===pillar);
   setSEO({ title:`${b.title} | MarketersGuide.org`, path:`/blog/${b.slug}/`, description:b.excerpt, jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Journal",path:"/blog/"},{name:b.title,path:`/blog/${b.slug}/`}]) });
-  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"/"},{name:"Journal",href:"/blog/"},{name:b.tag}])}
+  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"#/"},{name:"Journal",href:"#/blog/"},{name:b.tag}])}
   <p class="eyebrow">${b.tag} · ${b.body ? b.body.join(" ").split(" ").length : 120} words</p><h1>${b.title}</h1><p class="lede">${b.excerpt}</p>
   ${byline("Journal article", "Written " + LIBRARY_EDITION)}
-  ${pillarCat ? `<div class="answer"><b>Part of:</b> <a href="/${pillarCat.slug}/">${pillarCat.title}</a> — start with the pillar hub, then use this article as the supporting angle. <a href="/${pillarCat.slug}/">Read the ${pillarCat.title.toLowerCase()} guides →</a></div>` : ""}
-  ${(b.body || []).map((p,i)=>`<section class="block"><p>${esc(p)}</p></section>`).join("")}
+  ${pillarCat ? `<div class="answer"><b>Part of:</b> <a href="#/${pillarCat.slug}/">${pillarCat.title}</a> — start with the pillar hub, then use this article as the supporting angle. <a href="#/${pillarCat.slug}/">Read the ${pillarCat.title.toLowerCase()} guides →</a>${POST_DEEP_LINKS[b.slug] ? ` Also see the <a href="${POST_DEEP_LINKS[b.slug][0]}">${POST_DEEP_LINKS[b.slug][1]}</a>.` : ""}</div>` : ""}
+  ${(b.body || []).map((p,i)=>`<section class="block"><p>${rich(p)}</p></section>`).join("")}
   ${b.takeaway ? `<div class="answer"><b>Takeaway:</b> ${esc(b.takeaway)}</div>` : ""}
   <section class="block"><h2>More ${b.tag.toLowerCase()} reading</h2><div class="grid3">${relatedPostsFor(pillar,3).filter(x=>x.slug!==b.slug).slice(0,3).map(blogCard).join("")}</div></section>
-  <section class="block"><h2>Related reading</h2><div class="chips">${CATEGORIES.slice(0,4).map(c=>`<a class="chiplink" href="/${c.slug}/">${c.title}</a>`).join("")}</div></section>${libraryCta()}</div>`;
+  <section class="block"><h2>Related reading</h2><div class="chips">${CATEGORIES.slice(0,4).map(c=>`<a class="chiplink" href="#/${c.slug}/">${c.title}</a>`).join("")}</div></section>${newsletter()}</div>`;
+  bindNewsletter();
 }
 
 function searchAll(q){
   q = q.trim().toLowerCase(); if (!q) return [];
   const score = [];
-  for (const c of CATEGORIES){ for (const t of c.topics){ const s = (t+" "+c.title).toLowerCase(); let r = 0; if (s.includes(q)) r = 2 + (t.toLowerCase().startsWith(q)?1:0); else if (q.split(/\s+/).every(w=>s.includes(w))) r = 1; if (r) score.push({r, kind:c.title, title:t, href:`/${c.slug}/${slugify(t)}/`, desc:directAnswer(t,c).slice(0,120)+"…"}); } }
-  for (const it of [...INDUSTRIES,...BUSINESS_TYPES,...CAREERS]){ if (it.title.toLowerCase().includes(q)||it.description.toLowerCase().includes(q)) score.push({r:1.5,kind:"Guide",title:it.title,href:`/${it.slug}/`,desc:it.description}); }
-  for (const cs of CASE_STUDIES){ if ((cs.title+cs.description).toLowerCase().includes(q)) score.push({r:1.5,kind:"Case study",title:cs.title,href:`/${cs.slug}/`,desc:cs.description}); }
-  for (const b of BLOG_POSTS){ if ((b.title+b.excerpt).toLowerCase().includes(q)) score.push({r:1.5,kind:"Journal",title:b.title,href:`/blog/${b.slug}/`,desc:b.excerpt}); }
+  for (const c of CATEGORIES){ for (const t of c.topics){ const s = (t+" "+c.title).toLowerCase(); let r = 0; if (s.includes(q)) r = 2 + (t.toLowerCase().startsWith(q)?1:0); else if (q.split(/\s+/).every(w=>s.includes(w))) r = 1; if (r) score.push({r, kind:c.title, title:t, href:`#/${c.slug}/${slugify(t)}/`, desc:directAnswer(t,c).slice(0,120)+"…"}); } }
+  for (const it of [...INDUSTRIES,...BUSINESS_TYPES,...CAREERS]){ if (it.title.toLowerCase().includes(q)||it.description.toLowerCase().includes(q)) score.push({r:1.5,kind:"Guide",title:it.title,href:`#/${it.slug}/`,desc:it.description}); }
+  for (const cs of CASE_STUDIES){ if ((cs.title+cs.description).toLowerCase().includes(q)) score.push({r:1.5,kind:"Case study",title:cs.title,href:`#/${cs.slug}/`,desc:cs.description}); }
+  for (const b of BLOG_POSTS){ if ((b.title+b.excerpt).toLowerCase().includes(q)) score.push({r:1.5,kind:"Journal",title:b.title,href:`#/blog/${b.slug}/`,desc:b.excerpt}); }
   return score.sort((a,b2)=>b2.r-a.r).slice(0,40);
 }
 function renderSearch(q, filter){
   const res = searchAll(q||"").filter(r=>!filter||r.kind===filter);
-  const params = new URLSearchParams();
-  if (q) params.set("q", q);
-  if (filter) params.set("f", filter);
-  const searchPath = `/search/${params.toString() ? "?" + params.toString() : ""}`;
-  setSEO({ title:`Search: ${q} | MarketersGuide.org`, path:searchPath, description:`Search results for "${q}" across the marketing knowledge library.`, jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Search",path:"/search/"}]) });
+  setSEO({ title:`Search: ${q} | MarketersGuide.org`, path:`/search?q=${encodeURIComponent(q||"")}`, description:`Search results for "${q}" across the marketing knowledge library.`, jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Search",path:"/search/"}]) });
   const kinds = ["",...new Set(searchAll(q||"").map(r=>r.kind))];
-  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"/"},{name:"Search"}])}<h1>Search the library</h1>
+  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"#/"},{name:"Search"}])}<h1>Search the library</h1>
   <div class="searchbig"><input id="sq" type="search" value="${esc(q||"").replace(/"/g,"&quot;")}" aria-label="Search"><button id="sgo">Search</button></div>
-  <div class="chips">${kinds.map(k=>`<a class="chiplink${(filter||"")===k?" on":""}" href="/search/?q=${encodeURIComponent(q||"")}${k?`&f=${encodeURIComponent(k)}`:""}">${k||"All"}</a>`).join("")}</div>
+  <div class="chips">${kinds.map(k=>`<a class="chiplink${(filter||"")===k?" on":""}" href="#/search?q=${encodeURIComponent(q||"")}${k?`&f=${encodeURIComponent(k)}`:""}">${k||"All"}</a>`).join("")}</div>
   <p class="tiny">${res.length} result${res.length===1?"":"s"}${q?` for “${esc(q)}”`:""}</p>
-  <div class="results">${res.map(r=>`<a class="result" href="${r.href}"><span class="rkind">${r.kind}</span><b>${r.title}</b><span>${r.desc}</span></a>`).join("") || `<p>No matches yet — try “strategy”, “SEO”, “brand” or “pricing”. Browse the <a href="/sitemap/">sitemap</a>.</p>`}</div></div>`;
-  if (!isBrowser) return;
-  const go = ()=>{ const v = $("#sq").value; location.assign("/search/?q="+encodeURIComponent(v)); };
+  <div class="results">${res.map(r=>`<a class="result" href="${r.href}"><span class="rkind">${r.kind}</span><b>${r.title}</b><span>${r.desc}</span></a>`).join("") || `<p>No matches yet — try “strategy”, “SEO”, “brand” or “pricing”. Browse the <a href="#/sitemap/">sitemap</a>.</p>`}</div></div>`;
+  const go = ()=>{ const v = $("#sq").value; location.hash = "#/search?q="+encodeURIComponent(v); };
   $("#sgo").onclick = go; $("#sq").addEventListener("keydown", e=>{ if(e.key==="Enter") go(); });
 }
 
 function renderSitemap(){
   setSEO({ title:"Sitemap — MarketersGuide.org", path:"/sitemap/", description:"Every discipline, guide, industry playbook, case study and article on MarketersGuide.org.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Sitemap",path:"/sitemap/"}]) });
-  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:"/"},{name:"Sitemap"}])}<h1>Sitemap</h1><p class="lede">${CATEGORIES.reduce((a,c)=>a+c.topics.length,0)} guides across 15 disciplines. This page doubles as the human sitemap; crawlers use the same structure.</p>
+  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:"#/"},{name:"Sitemap"}])}<h1>Sitemap</h1><p class="lede">${CATEGORIES.reduce((a,c)=>a+c.topics.length,0)} guides across 15 disciplines. This page doubles as the human sitemap; crawlers use the same structure.</p>
   <section class="block"><h2>How this content is made</h2><p>Flagship guides are written by the Marketers Guide editorial team with cited sources. Reference pages follow documented templates with worked examples; community pages are labelled as such. No per-page publish dates are shown because none predate this library edition (${LIBRARY_EDITION}) — provenance is stated on each page instead of implied.</p></section>
-  ${CATEGORIES.map(c=>`<section class="block"><h2><a href="/${c.slug}/">${c.num} · ${c.title}</a></h2><div class="chips">${c.topics.map(t=>topicLink(c,t)).join("")}</div></section>`).join("")}
-  <section class="block"><h2>Industries</h2><div class="chips">${INDUSTRIES.map(i=>`<a class="chiplink" href="/${i.slug}/">${i.title}</a>`).join("")}</div></section>
-  <section class="block"><h2>Business types &amp; careers</h2><div class="chips">${[...BUSINESS_TYPES,...CAREERS].map(i=>`<a class="chiplink" href="/${i.slug}/">${i.title}</a>`).join("")}</div></section>
-  <section class="block"><h2>Case studies &amp; journal</h2><div class="chips">${[...CASE_STUDIES.map(c=>`<a class="chiplink" href="/${c.slug}/">${c.title}</a>`),...BLOG_POSTS.map(b=>`<a class="chiplink" href="/blog/${b.slug}/">${b.title}</a>`)].join("")}</div></section></div>`;
+  ${CATEGORIES.map(c=>`<section class="block"><h2><a href="#/${c.slug}/">${c.num} · ${c.title}</a></h2><div class="chips">${c.topics.map(t=>topicLink(c,t)).join("")}</div></section>`).join("")}
+  <section class="block"><h2>Industries</h2><div class="chips">${INDUSTRIES.map(i=>`<a class="chiplink" href="#/${i.slug}/">${i.title}</a>`).join("")}</div></section>
+  <section class="block"><h2>Business types &amp; careers</h2><div class="chips">${[...BUSINESS_TYPES,...CAREERS].map(i=>`<a class="chiplink" href="#/${i.slug}/">${i.title}</a>`).join("")}</div></section>
+  <section class="block"><h2>Case studies &amp; journal</h2><div class="chips">${[...CASE_STUDIES.map(c=>`<a class="chiplink" href="#/${c.slug}/">${c.title}</a>`),...BLOG_POSTS.map(b=>`<a class="chiplink" href="#/blog/${b.slug}/">${b.title}</a>`)].join("")}</div></section></div>`;
 }
 function renderResources(){
   setSEO({ title:"Templates & Resources — MarketersGuide.org", path:"/resources/", description:"Practical marketing templates: briefs, calendars, audits and calculators.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Resources",path:"/resources/"}]) });
@@ -433,36 +407,30 @@ Retention __% (email, onboarding, loyalty; judge on revenue per contact)
 Brand/content __% (compounding; judge on 6–12 month windows)
 Testing reserve 5–10% (new loops only; pre-agreed kill criteria)
 Reallocation review date:`]];
-  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:"/"},{name:"Resources"}])}<h1>Templates &amp; resources</h1><p class="lede">Copy any template into your docs and use it today. Each prints cleanly.</p><div class="grid">${items.map(([t,d,tpl],i)=>`<div class="card"><span class="card-num">T0${i+1}</span><h3>${t}</h3><p>${d}</p><div style="display:flex;gap:8px"><button class="btn" data-copy="${i}">Copy text</button><button class="btn ghost" onclick="window.print()">Print / PDF</button></div></div>`).join("")}</div>${libraryCta()}</div>`;
-  if (!isBrowser) return;
+  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:"#/"},{name:"Resources"}])}<h1>Templates &amp; resources</h1><p class="lede">Copy any template into your docs and use it today. Each prints cleanly.</p><div class="grid">${items.map(([t,d,tpl],i)=>`<div class="card"><span class="card-num">T0${i+1}</span><h3>${t}</h3><p>${d}</p><div style="display:flex;gap:8px"><button class="btn" data-copy="${i}">Copy text</button><button class="btn ghost" onclick="window.print()">Print / PDF</button></div></div>`).join("")}</div>${newsletter()}</div>`;
   app.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click", async ()=>{
     const txt = items[+b.dataset.copy][2];
     try { await navigator.clipboard.writeText(txt); b.textContent = "Copied ✓"; }
     catch { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); b.textContent = "Copied ✓"; }
     setTimeout(()=>b.textContent="Copy text", 1600);
   }));
+  bindNewsletter();
 }
 function renderAdmin(){
   setSEO({ title:"Admin — MarketersGuide.org", path:"/admin/", description:"Add or edit knowledge pages stored locally (demo CMS workflow).", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Admin",path:"/admin/"}]) });
   const pages = getCustom();
-  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"/"},{name:"Admin"}])}<h1>Content admin</h1>
+  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"#/"},{name:"Admin"}])}<h1>Content admin</h1>
   <p>Add a knowledge page to any discipline. Pages save to this browser (localStorage) and merge into navigation, search and sitemap immediately — demonstrating the centralised-CMS workflow. Export JSON to promote drafts into <code>src/data.js</code>.</p>
   <section class="block"><h2>New page</h2><form id="pgForm" class="form">
   <label>Title<input id="pgTitle" required placeholder="e.g. Demographic Segmentation"></label>
   <label>Discipline<select id="pgCat">${CATEGORIES.map(c=>`<option value="${c.slug}">${c.title}</option>`).join("")}</select></label>
   <label>Body (supports paragraphs)<textarea id="pgBody" rows="6" required placeholder="Write the guide…"></textarea></label>
   <button type="submit">Publish page</button></form></section>
-  <section class="block"><h2>Draft pages (${pages.length})</h2>${pages.map((p,i)=>`<div class="result"><b>${esc(p.title)}</b><span>${esc(p.cat)} · <a href="/${esc(p.cat)}/${esc(p.slug)}/" data-custom-view>view</a> · <button class="btn ghost" data-del="${i}">delete</button></span></div>`).join("")||"<p class='tiny'>No drafts yet.</p>"}
+  <section class="block"><h2>Draft pages (${pages.length})</h2>${pages.map((p,i)=>`<div class="result"><b>${esc(p.title)}</b><span>${esc(p.cat)} · <a href="#/${p.cat}/${p.slug}/">view</a> · <button class="btn ghost" data-del="${i}">delete</button></span></div>`).join("")||"<p class='tiny'>No drafts yet.</p>"}
   ${pages.length?`<button class="btn" id="expBtn">Export JSON for src/data.js</button><pre id="expOut" class="tiny"></pre>`:""}</section></div>`;
-  if (!isBrowser) return;
   $("#pgForm").addEventListener("submit", e=>{ e.preventDefault();
     const title = $("#pgTitle").value.trim(); const cat = $("#pgCat").value; const body = $("#pgBody").value.trim();
-    const arr = getCustom(); arr.push({ title, cat, slug:slugify(title), body }); localStorage.setItem("mg_custom_pages", JSON.stringify(arr)); history.pushState({}, "", `/${cat}/${slugify(title)}/`); route(true); });
-  app.querySelectorAll("[data-custom-view]").forEach(a=>a.addEventListener("click", event=>{
-    event.preventDefault();
-    history.pushState({}, "", a.getAttribute("href"));
-    route(true);
-  }));
+    const arr = getCustom(); arr.push({ title, cat, slug:slugify(title), body }); localStorage.setItem("mg_custom_pages", JSON.stringify(arr)); location.hash = `#/${cat}/${slugify(title)}/`; });
   app.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click", ()=>{
     if (!confirm("Delete this draft page?")) return;
     const arr = getCustom(); arr.splice(+b.dataset.del,1); localStorage.setItem("mg_custom_pages", JSON.stringify(arr)); route();
@@ -471,25 +439,25 @@ function renderAdmin(){
 }
 function renderAbout(){
   setSEO({ title:"About — How MarketersGuide.org Is Written | MarketersGuide.org", path:"/about/", description:"Who writes MarketersGuide.org, how pages are researched and reviewed, how money topics are handled, and what to trust.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"About",path:"/about/"}]) });
-  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"/"},{name:"About"}])}
+  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"#/"},{name:"About"}])}
   <p class="eyebrow">Trust</p><h1>How this library is written</h1>
   <p class="lede">Reference guides, not hot takes. Every page shows its job, its limits, and where to verify.</p>
   ${byline("Editorial standard", "Effective " + LIBRARY_EDITION)}
-  <section class="block"><h2>Who writes it</h2><p>Pages are prepared by the Marketers Guide editorial team under a documented editorial standard. Flagship guides carry an organisation-level byline, the library edition and cited sources. The <a href="/seo/">SEO discipline</a> includes a 12-rule doctrine for search quality; subject pages are judged against their own evidence and stated limits.</p></section>
+  <section class="block"><h2>Who writes it</h2><p>Pages are written by the Marketers Guide editorial team — practitioners who run audits, budgets and experiments — and reviewed against the 12-rule <a href="#/seo/">SEO doctrine</a> the library teaches. Named author bios ship with the next release; until then, provenance is stated on every page (library edition, sources, limits) instead of implied by a name.</p></section>
   <section class="block"><h2>How a guide is built</h2><ol class="steps"><li><b>Define the job.</b> One intent per page, checked against the SERP before writing.</li><li><b>Write to the procedure.</b> Definition, method, worked example with numbers, mistakes, FAQs — no filler sections.</li><li><b>Verify claims.</b> Official docs and standards linked as further reading; numbers shown with windows and workings.</li><li><b>Review for limits.</b> Every guide states where it does not apply. Frameworks chained, not worshipped.</li></ol></section>
   <section class="block"><h2>Money and measurement topics</h2><p>CAC, ROI, ROAS and attribution pages show formulas with numerators, windows and baseline warnings. They recommend triangulation (last-click for direction, cohorts for pattern, incrementality for causality) and never present a single metric as truth. No affiliate placements: tool pages score by job and total cost, and say what to skip.</p></section>
   <section class="block"><h2>Dates and updates</h2><p>The library was written in ${LIBRARY_EDITION}. There are no invented per-page publish dates. When a page is substantively refreshed, its byline carries the review month. Thinnest top-traffic pages get refreshed first by measurement, not by calendar.</p></section>
-  <section class="block"><h2>Corrections and updates</h2><p>Guides link to their sources so consequential claims can be checked directly. When evidence, platform documentation or measurement guidance changes, the affected page is reviewed and its byline records the review edition.</p></section></div>`;
+  <section class="block"><h2>Contact and corrections</h2><p>Found an error or a stale claim? Use <a href="#/admin/">Contribute via the admin</a> to submit a correction with a source — corrections with evidence are prioritised.</p></section></div>`;
 }
 function render404(){
   setSEO({ title:"Page not found — MarketersGuide.org", path:"/404/", description:"The page you requested does not exist. Search the library or browse the sitemap.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Not found",path:"/404/"}]) });
-  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"/"},{name:"Not found"}])}<h1>That page doesn't exist (404)</h1><p class="lede">It may have moved. Try searching, or browse the disciplines below.</p><div class="grid">${CATEGORIES.slice(0,6).map(catCard).join("")}</div><p><a href="/sitemap/">Full sitemap →</a></p></div>`;
+  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:"#/"},{name:"Not found"}])}<h1>That page doesn't exist (404)</h1><p class="lede">It may have moved. Try searching, or browse the disciplines below.</p><div class="grid">${CATEGORIES.slice(0,6).map(catCard).join("")}</div><p><a href="#/sitemap/">Full sitemap →</a></p></div>`;
 }
 
 /* ---------- header/footer/search ---------- */
 function bindChrome(){
   const q = $("#q"), sug = $("#sug");
-  const go = v => { location.assign("/search/?q=" + encodeURIComponent(v)); sug.hidden = true; };
+  const go = v => { location.hash = "#/search?q=" + encodeURIComponent(v); sug.hidden = true; };
   let t;
   q.addEventListener("input", ()=>{ clearTimeout(t); t = setTimeout(()=>{
     const v = q.value.trim(); if (v.length < 2){ sug.hidden = true; return; }
@@ -503,67 +471,35 @@ function bindChrome(){
   document.addEventListener("click", e=>{ const a = e.target.closest("#siteNav a"); if(a) document.body.classList.remove("navopen"); });
 }
 function bindSearchHero(){
-  if (!isBrowser) return;
-  const go = ()=>{ const v = $("#heroQ").value.trim(); if(v) location.assign("/search/?q="+encodeURIComponent(v)); };
+  const go = ()=>{ const v = $("#heroQ").value.trim(); if(v) location.hash = "#/search?q="+encodeURIComponent(v); };
   $("#heroGo").onclick = go; $("#heroQ").addEventListener("keydown", e=>{ if(e.key==="Enter") go(); });
   let t; $("#heroQ").addEventListener("input", e=>{ clearTimeout(t); t=setTimeout(()=>{ const v=e.target.value.trim(); const box=$("#heroSug");
     if(v.length<2){box.hidden=true;return;} box.innerHTML = searchAll(v).slice(0,6).map(x=>`<a href="${x.href}"><b>${x.title}</b><span>${x.kind}</span></a>`).join(""); box.hidden=false; },150); });
 }
 
-/* ---------- routing ---------- */
-export function renderPath(pathname){
-  app.innerHTML = "";
-  const url = new URL(pathname, DOMAIN);
-  const pathPart = url.pathname.replace(/^\/+|\/+$/g, "");
-  const seg = pathPart ? pathPart.split("/").map(decodeURIComponent) : [];
-  const qp = new URLSearchParams(url.search);
-  if (seg.length === 0) return renderHome();
-  if (seg[0] === "search" && seg.length === 1) return renderSearch(qp.get("q")||"", qp.get("f")||"");
-  if (seg[0] === "sitemap" && seg.length === 1) return renderSitemap();
-  if (seg[0] === "resources" && seg.length === 1) return renderResources();
-  if (seg[0] === "about" && seg.length === 1) return renderAbout();
-  if (seg[0] === "admin" && seg.length === 1) return renderAdmin();
+/* ---------- router ---------- */
+function route(){
+  $("#year").textContent = new Date().getFullYear();
+  const raw = location.hash.replace(/^#\/?/, "");
+  const [pathPart, queryPart] = raw.split("?");
+  const seg = pathPart.split("/").filter(Boolean).map(decodeURIComponent);
+  const qp = new URLSearchParams(queryPart || "");
+  if (seg.length === 0 || seg[0] === "edit") return renderHome();
+  if (seg[0] === "search") return renderSearch(qp.get("q")||"", qp.get("f")||"");
+  if (seg[0] === "sitemap") return renderSitemap();
+  if (seg[0] === "resources") return renderResources();
+  if (seg[0] === "about") return renderAbout();
+  if (seg[0] === "admin") return renderAdmin();
   if (seg[0] === "case-studies" && seg.length === 1) return renderCaseIndex();
   if (seg[0] === "blog" && seg.length === 1) return renderBlogIndex();
-  if (seg[0] === "blog" && seg.length === 2) return renderBlogPost(seg[1]);
+  if (seg[0] === "blog" && seg[1]) return renderBlogPost(seg[1]);
   if (seg.length === 1){
     if (CATEGORIES.some(c=>c.slug===seg[0])) return renderCategory(seg[0]);
     return renderCollection(seg[0], null);
   }
-  if (seg.length === 2 && (CATEGORIES.some(c=>c.slug===seg[0]) || getCustom().some(p=>p.cat===seg[0]))) return renderTopic(seg[0], seg[1]);
+  if (seg.length === 2) return renderTopic(seg[0], seg[1]);
   return render404();
 }
-
-export function renderStaticPage(pathname){
-  seoOutput = {};
-  try {
-    renderPath(pathname);
-    return { html: app.innerHTML, seo: seoOutput };
-  } finally {
-    seoOutput = null;
-  }
-}
-
-function route(force=false){
-  if (!isBrowser) return;
-  $("#year").textContent = new Date().getFullYear();
-  const legacyRedirect = location.hash.startsWith("#/") || location.hash === "#edit";
-  if (legacyRedirect){
-    const legacy = location.hash.replace(/^#\/?/, "").replace(/^\/+/, "");
-    const target = legacy && legacy !== "edit" ? "/" + legacy : "/";
-    const queryAt = target.indexOf("?");
-    const targetPath = queryAt === -1 ? target : target.slice(0, queryAt);
-    const query = queryAt === -1 ? "" : target.slice(queryAt);
-    history.replaceState({}, "", targetPath.replace(/\/+$/, "") + "/" + query);
-  }
-  const pathname = location.pathname.replace(/\/+$/, "") + "/";
-  const canonicalPath = new URL(document.querySelector('link[rel="canonical"]')?.href || "", DOMAIN).pathname.replace(/\/+$/, "") + "/";
-  const dynamic = force || legacyRedirect || !app.dataset.prerendered || ["/", "/search/", "/resources/", "/admin/"].includes(pathname) || canonicalPath !== pathname;
-  if (!dynamic) return;
-  renderPath(pathname + location.search);
-}
-if (isBrowser){
-  window.addEventListener("popstate", ()=>route(true));
-  bindChrome();
-  route();
-}
+window.addEventListener("hashchange", route);
+bindChrome();
+route();
