@@ -117,3 +117,8 @@ to `https://marketersguide.org/#<path>`; on real hosting, rewrite clean paths
 9 VALIDATE money pages deepened in place: 7 new deep sections, 4 new worked examples,
 UP/DOWN/inbound sentence links via markdown rendered by rich() in app.js, journal deep links
 in the Part-of box, collection meta title-case fix. No new routes; sitemap still 365 URLs.
+
+## Google-readiness pass (2026-12-01)
+Unified renderer (one app.js for preview hash-mode + production clean-URL/static build),
+unique front-loaded titles/metas (12 disambiguated cross-discipline titles), FAQ/Article/
+Breadcrumb JSON-LD, clean sitemap + robots. Static output emulated for all 365 routes.

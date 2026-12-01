@@ -145,12 +145,24 @@ export function topicMeta(topic, category){
     "marketing-analytics/customer-acquisition-cost": ["Customer Acquisition Cost (CAC): Define, Calculate & Reduce It | MarketersGuide.org", "CAC defined precisely: formula, payback, segmentation traps, and how to lower it without starving growth."],
     "martech-ai/ai-marketing-tools": ["AI Marketing Tools (2026): Where AI Earns Its Keep | MarketersGuide.org", "Where AI tools genuinely outperform rules and humans — content, SEO, prediction — plus verification workflows and what to skip."],
     "martech-ai/ai-seo-tools": ["AI SEO Tools (2026): Research, Briefs & Verification Workflows | MarketersGuide.org", "Use AI for keyword clustering, briefs and drafts — then verify everything. Workflows that keep quality and voice."],
-    "marketing-strategy/marketing-audit": ["Marketing Audit (2026): Diagnose the Constraint Before You Spend | MarketersGuide.org", "Audit your marketing end to end: offer, funnel, channels, measurement. Find the constraint with evidence, then fix in order."]
+    "marketing-strategy/marketing-audit": ["Marketing Audit (2026): Diagnose the Constraint Before You Spend | MarketersGuide.org", "Audit your marketing end to end: offer, funnel, channels, measurement. Find the constraint with evidence, then fix in order."],
+    "sales-conversion/customer-lifetime-value": ["Customer Lifetime Value for Sales Teams | MarketersGuide.org", "CLV from the sales side: which customers to keep, expand and win back — and how retention rewrites acquisition cost."],
+    "marketing-analytics/customer-lifetime-value": ["Customer Lifetime Value: Models & Formula | MarketersGuide.org", "CLV models that survive finance: historic, predictive and cohort curves, margin honesty, and feeding value back into bidding."],
+    "ppc/conversion-tracking": ["Conversion Tracking for PPC (Google Ads) | MarketersGuide.org", "Track every click to revenue: tags, enhanced conversions, offline imports and the checks that keep bidding honest."],
+    "marketing-analytics/conversion-tracking": ["Conversion Tracking & Attribution Setup | MarketersGuide.org", "Cross-channel tracking that survives privacy: events, identity, windows and reconciling platforms to one truth."],
+    "social-media-marketing/social-media-analytics": ["Social Media Analytics: Native Insights | MarketersGuide.org", "Read each network's native analytics properly: reach, saves, shares and what actually predicts pipeline."],
+    "marketing-analytics/social-media-analytics": ["Social Media Analytics: Dashboards & ROI | MarketersGuide.org", "Join social data to revenue: dashboards, attribution honesty and proving social's share without vanity metrics."],
+    "marketing-fundamentals/7ps-of-marketing": ["7Ps of Marketing: Extended Mix Explained | MarketersGuide.org", "Product to physical evidence: what the 7Ps add to the 4Ps, with examples per element and when each matters."],
+    "marketing-frameworks/7ps-of-marketing": ["7Ps Framework: Using the Extended Mix | MarketersGuide.org", "Apply the 7Ps as a diagnostic framework: score each P, find the constraint, and sequence fixes by impact."],
+    "marketing-fundamentals/4cs-of-marketing": ["4Cs of Marketing: Customer-Centric Mix | MarketersGuide.org", "Customer, cost, convenience, communication: the buyer's-eye view of the mix and when it beats the 4Ps."],
+    "marketing-frameworks/4cs-of-marketing": ["4Cs Framework: Applying the Model | MarketersGuide.org", "Use the 4Cs to audit customer-centricity: reframe each P as buyer value and find where the mix fails."],
+    "sales-conversion/marketing-funnel": ["Marketing Funnel: Stages & Conversion | MarketersGuide.org", "Run the funnel as a conversion system: stage definitions, exit criteria, leak diagnosis and CRO per stage."],
+    "marketing-frameworks/marketing-funnel": ["Marketing Funnel Framework & Alternatives | MarketersGuide.org", "The funnel plus its challengers: flywheels, loops and journeys — pick the model that matches how you sell."]
   };
   if (tuned[key]) return { title: tuned[key][0], description: tuned[key][1] };
   return {
-    title: `${topic} | ${category.title} — MarketersGuide.org`,
-    description: `${topic} explained: definition, why it matters, step-by-step method, examples, mistakes and FAQs. Part of the ${category.title} hub — ${category.tagline}`
+    title: `${topic} | MarketersGuide.org`,
+    description: `${topic} explained: definition, method, worked examples, mistakes and FAQs — part of the ${category.title} hub.`
   };
 }
 
