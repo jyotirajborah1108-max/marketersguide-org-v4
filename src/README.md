@@ -122,3 +122,9 @@ in the Part-of box, collection meta title-case fix. No new routes; sitemap still
 Unified renderer (one app.js for preview hash-mode + production clean-URL/static build),
 unique front-loaded titles/metas (12 disambiguated cross-discipline titles), FAQ/Article/
 Breadcrumb JSON-LD, clean sitemap + robots. Static output emulated for all 365 routes.
+
+## Full-discipline outrank rollout (2026-12-07, staged — push pending)
+All 277 guides upgraded to the same standard: Reviewed December 2026 (byline +
+dateModified), tuned `(2026)` + hook titles/metas, +2 sections, +1 deep dive,
++2 mistakes, +2 FAQs, 3 sources each. Full 369-page static rebuild passes all
+guards (H1 x1, no hash leaks, canonical match, 366-URL sitemap).
