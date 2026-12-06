@@ -56,6 +56,8 @@ nav#siteNav>a:hover,.dropbtn:hover{background:#efece5}
 h1{font-family:Verdana,system-ui,sans-serif;font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-.5px}
 h2{font-family:Verdana,system-ui,sans-serif;font-size:21px;margin:1.4em 0 .5em}h3{font-family:Verdana,system-ui,sans-serif;font-size:16px}
 a{color:var(--accent)}
+.prose,.wrap.narrow>p,.block>p,.block>.answer,.opener{max-width:68ch;text-align:justify;hyphens:auto}
+.block>p{line-height:1.8;margin:0 0 1.1em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px}
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s}
@@ -129,11 +131,11 @@ footer a{color:#cbd5e1;text-decoration:none;display:block;padding:3px 0}footer a
 <main id="app" aria-live="polite" data-prerendered="true"><div class="wrap narrow"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a><span class="sep">›</span></li><li><span aria-current="page">Admin</span></li></ol></nav><h1>Content admin</h1>
   <p>Add a knowledge page to any discipline. Pages save to this browser (localStorage) and merge into navigation, search and sitemap immediately — demonstrating the centralised-CMS workflow. Export JSON to promote drafts into <code>src/data.js</code>.</p>
   <section class="block"><h2>New page</h2><form id="pgForm" class="form">
-  <label>Title<input id="pgTitle" required="" placeholder="e.g. Demographic Segmentation"></label>
-  <label>Discipline<select id="pgCat"><option value="marketing-fundamentals">Marketing Fundamentals</option><option value="marketing-strategy">Marketing Strategy &amp; Planning</option><option value="market-research">Market Research &amp; Consumer Behaviour</option><option value="digital-marketing">Digital Marketing</option><option value="seo">Search Engine Optimisation (SEO)</option><option value="ppc">Search Engine Marketing &amp; PPC</option><option value="content-marketing">Content Marketing &amp; Copywriting</option><option value="social-media-marketing">Social Media Marketing</option><option value="email-marketing">Email Marketing</option><option value="branding">Branding &amp; Brand Management</option><option value="advertising">Advertising &amp; Media Planning</option><option value="sales-conversion">Sales &amp; Conversion Marketing</option><option value="marketing-analytics">Marketing Analytics &amp; Measurement</option><option value="martech-ai">Marketing Technology &amp; AI</option><option value="marketing-frameworks">Marketing Frameworks, Models &amp; Theories</option></select></label>
-  <label>Body (supports paragraphs)<textarea id="pgBody" rows="6" required="" placeholder="Write the guide…"></textarea></label>
+  <label>Title<input id="pgTitle" required placeholder="e.g. Demographic Segmentation"></label>
+  <label>Discipline<select id="pgCat"><option value="marketing-fundamentals">Marketing Fundamentals</option><option value="marketing-strategy">Marketing Strategy & Planning</option><option value="market-research">Market Research & Consumer Behaviour</option><option value="digital-marketing">Digital Marketing</option><option value="seo">Search Engine Optimisation (SEO)</option><option value="ppc">Search Engine Marketing & PPC</option><option value="content-marketing">Content Marketing & Copywriting</option><option value="social-media-marketing">Social Media Marketing</option><option value="email-marketing">Email Marketing</option><option value="branding">Branding & Brand Management</option><option value="advertising">Advertising & Media Planning</option><option value="sales-conversion">Sales & Conversion Marketing</option><option value="marketing-analytics">Marketing Analytics & Measurement</option><option value="martech-ai">Marketing Technology & AI</option><option value="marketing-frameworks">Marketing Frameworks, Models & Theories</option></select></label>
+  <label>Body (supports paragraphs)<textarea id="pgBody" rows="6" required placeholder="Write the guide…"></textarea></label>
   <button type="submit">Publish page</button></form></section>
-  <section class="block"><h2>Draft pages (0)</h2><p class="tiny">No drafts yet.</p>
+  <section class="block"><h2>Draft pages (0)</h2><p class='tiny'>No drafts yet.</p>
   </section></div></main>
 
 <footer><div class="foot-grid">
