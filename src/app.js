@@ -243,7 +243,7 @@ function renderTopic(catSlug, topicSlug){
   ${g.examples ? `<section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3><p>${rich(x.body)}</p>`).join("")}</section>` : ""}
   ${g.toolkit ? `<section class="block" id="toolkit"><h2>Toolkit and templates</h2><ul class="ticks">${g.toolkit.map(([k,v])=>`<li><b>${esc(k)}.</b> ${esc(v)}</li>`).join("")}</ul></section>` : ""}
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn">${g.mistakes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
-  <section class="block"><h2>Sources</h2><ul class="ticks">${g.sources.map(s=>`<li><a href="${s.url}" rel="noopener nofollow">${esc(s.label)}</a></li>`).join("")}</ul></section>` : `
+  <section class="block"><h2>Sources</h2><ul class="ticks">${g.sources.map(s=>`<li><a href="${s.url}" rel="noopener nofollow">${esc(s.label)}</a>${s.note?`<br><span class="tiny">${esc(s.note)}</span>`:""}</li>`).join("")}</ul></section>` : `
   <section class="block" id="what"><h2>What ${t.toLowerCase()} means</h2><p>${directAnswer(t,c)}</p>
   <p>Inside ${c.title.toLowerCase()}, this topic answers one specific job: ${c.tagline.toLowerCase()} Where neighbouring guides describe the landscape, this one gives you the working procedure — precise enough to brief, budget and measure.</p></section>
   <section class="block" id="concepts"><h2>Key concepts</h2><dl class="defs">${concepts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></section>
@@ -336,7 +336,7 @@ function renderCollectionGuide(it, col, g){
   <section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3><p>${rich(x.body)}</p>`).join("")}</section>
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn">${g.mistakes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
   ${faqBlock(g.faqs)}
-  <section class="block"><h2>Sources</h2><ul class="ticks">${g.sources.map(s=>`<li><a href="${s.url}" rel="noopener nofollow">${esc(s.label)}</a></li>`).join("")}</ul></section>
+  <section class="block"><h2>Sources</h2><ul class="ticks">${g.sources.map(s=>`<li><a href="${s.url}" rel="noopener nofollow">${esc(s.label)}</a>${s.note?`<br><span class="tiny">${esc(s.note)}</span>`:""}</li>`).join("")}</ul></section>
   <section class="block" id="journal"><h2>Deeper reading from the journal</h2><div class="grid3">${relatedPostsForCollection(it,3).map(blogCard).join("")}</div></section>
   <section class="block"><h2>Connected disciplines</h2><div class="grid">${rel.map(catCard).join("")}</div></section>
   ${libraryCta()}</div>`;
