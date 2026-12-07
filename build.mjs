@@ -106,7 +106,7 @@ for (const entry of routes){
 const notFound = renderStaticPage("/404/");
 await writeFile(path.join(root, "404.html"), pageHtml(notFound, true), "utf8");
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.filter(entry => !entry.noindex).map(entry => `  <url><loc>${escapeXml(domain + entry.route)}</loc><changefreq>${entry.changefreq}</changefreq><priority>${entry.priority.toFixed(1)}</priority></url>`).join("\n")}\n</urlset>\n`;
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.filter(entry => !entry.noindex).map(entry => `  <url><loc>${escapeXml(domain + entry.route)}</loc><lastmod>2026-12-07</lastmod><changefreq>${entry.changefreq}</changefreq><priority>${entry.priority.toFixed(1)}</priority></url>`).join("\n")}\n</urlset>\n`;
 await writeFile(path.join(root, "sitemap.xml"), sitemap, "utf8");
 await writeFile(path.join(root, "src", "sitemap.xml"), sitemap, "utf8");
 
