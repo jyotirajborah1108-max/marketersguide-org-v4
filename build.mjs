@@ -110,7 +110,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
 await writeFile(path.join(root, "sitemap.xml"), sitemap, "utf8");
 await writeFile(path.join(root, "src", "sitemap.xml"), sitemap, "utf8");
 
-const robots = `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /search/\n\nSitemap: https://marketersguide.org/sitemap.xml\n`;
+const robots = `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /search/\nDisallow: /wp-admin/\nDisallow: /wp-login.php\nDisallow: /wp-content/\nDisallow: /wp-includes/\nDisallow: /*.php\nDisallow: /category/\n\nSitemap: https://marketersguide.org/sitemap.xml\n`;
 await writeFile(path.join(root, "robots.txt"), robots, "utf8");
 await writeFile(path.join(root, "src", "robots.txt"), robots, "utf8");
 
