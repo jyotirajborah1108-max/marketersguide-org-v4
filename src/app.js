@@ -52,7 +52,7 @@ function setSEO({ title, description, path, jsonLd }){
   const pathname = new URL(path, DOMAIN).pathname;
   let robots = document.querySelector('meta[name="robots"]');
   if (!robots){ robots = document.createElement("meta"); robots.name = "robots"; document.head.appendChild(robots); }
-  robots.content = ["/search/", "/admin/", "/404/"].includes(pathname) ? "noindex,follow" : "index,follow";
+  robots.content = ["/search/", "/admin/", "/404/", "/sitemap/"].includes(pathname) ? "noindex,follow" : "index,follow";
   const og = [["og:title",title],["og:description",description],["og:type","article"],["og:url",DOMAIN+path],["og:site_name","MarketersGuide.org"],["og:image",OG_IMAGE]];
   for (const [p,content] of og){ let t = document.querySelector(`meta[property="${p}"]`); if(!t){ t=document.createElement("meta"); t.setAttribute("property",p); document.head.appendChild(t);} t.content = content; }
   const tw = [["twitter:card","summary_large_image"],["twitter:title",title],["twitter:description",description],["twitter:image",OG_IMAGE]];
@@ -145,7 +145,7 @@ function renderCategory(slug){
   const others = CATEGORIES.filter(x => x.slug !== slug);
   const rel = CATEGORIES[(CATEGORIES.indexOf(c)+3)%CATEGORIES.length];
   setSEO({ title:`${c.title} Guides | MarketersGuide.org`, path:`/${c.slug}/`,
-    description:`${c.topics.length} in-depth ${c.title.toLowerCase()} guides with definitions, method, examples and FAQs.`,
+    description:`${c.topics.length} in-depth ${c.title.replace(/\s*\(.*?\)\s*/g, "").toLowerCase()} guides with definitions, method, examples and FAQs.`,
     jsonLd: crumbLd([{name:"Home",path:"/"},{name:c.title,path:`/${c.slug}/`}]) });
   app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:c.title}])}
   <p class="eyebrow">Discipline ${c.num} of 15</p><h1>${c.title}</h1>
@@ -221,12 +221,12 @@ function renderTopic(catSlug, topicSlug){
   const rel = relatedTopics(t,c,CATEGORIES);
   const dates = "Reference edition · " + LIBRARY_EDITION;
   const kind = g ? "In-depth flagship guide" : custom ? "Community-contributed guide" : "Knowledge guide";
-  const whenBase = g ? "Written " + LIBRARY_EDITION + " with cited sources" : custom ? "Community-contributed guide" : dates;
+  const whenBase = g ? (g.reviewed ? "Reviewed " + g.reviewed + " with cited sources" : "Written " + LIBRARY_EDITION + " with cited sources") : custom ? "Community-contributed guide" : dates;
   const readMins = g ? Math.max(4, Math.round([...g.intro, ...g.sections.map(s=>s.body), ...(g.deep||[]).map(s=>s.body)].join(" ").split(" ").length / 200)) : null;
   const when = readMins ? whenBase + " · " + readMins + " min read" : whenBase;
   setSEO({ title:meta.title, path:`/${c.slug}/${slugify(t)}/`, description:meta.description,
     jsonLd:[...crumbLd([{name:"Home",path:"/"},{name:c.title,path:`/${c.slug}/`},{name:t,path:`/${c.slug}/${slugify(t)}/`}]),
-      {"@context":"https://schema.org","@type":"Article",headline:t,datePublished:"2026-11",author:{"@type":"Organization",name:"Marketers Guide"},about:c.title},
+      {"@context":"https://schema.org","@type":"Article",headline:t,datePublished:"2026-11",...(g && g.reviewed ? {dateModified:g.reviewed} : {}),author:{"@type":"Organization",name:"Marketers Guide"},about:c.title},
       {"@context":"https://schema.org","@type":"FAQPage",mainEntity:faqs.map(f=>({"@type":"Question",name:f.q,acceptedAnswer:{"@type":"Answer",text:f.a}}))}] });
   app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:c.title,href:`${LINK}/${c.slug}/`},{name:t}])}
   <p class="eyebrow">${c.title}</p><h1>${t}</h1>
@@ -320,7 +320,7 @@ function renderCollectionGuide(it, col, g){
   const rel = CATEGORIES.slice(0,4);
   const words = [...g.intro, ...g.sections.map(s=>s.body)].join(" ").split(" ").length + 400;
   setSEO({ title:`${it.title} — Complete Guide | MarketersGuide.org`, path:`/${it.slug}/`,
-    description:`${it.description} Strategy, channels, tactics and measurement for ${it.title}.`,
+    description:`${it.description} Strategy, channels and measurement.`,
     jsonLd:[...crumbLd([{name:"Home",path:"/"},{name:col.parent,path:"/sitemap/"},{name:it.title,path:`/${it.slug}/`}])
       .map(x=>x),
       {"@context":"https://schema.org","@type":"Article",headline:it.title,datePublished:"2026-11",author:{"@type":"Organization",name:"Marketers Guide"},about:col.kind},
@@ -515,7 +515,17 @@ function renderAbout(){
   <section class="block"><h2>How a guide is built</h2><ol class="steps"><li><b>Define the job.</b> One intent per page, checked against the SERP before writing.</li><li><b>Write to the procedure.</b> Definition, method, worked example with numbers, mistakes, FAQs — no filler sections.</li><li><b>Verify claims.</b> Official docs and standards linked as further reading; numbers shown with windows and workings.</li><li><b>Review for limits.</b> Every guide states where it does not apply. Frameworks chained, not worshipped.</li></ol></section>
   <section class="block"><h2>Money and measurement topics</h2><p>CAC, ROI, ROAS and attribution pages show formulas with numerators, windows and baseline warnings. They recommend triangulation (last-click for direction, cohorts for pattern, incrementality for causality) and never present a single metric as truth. No affiliate placements: tool pages score by job and total cost, and say what to skip.</p></section>
   <section class="block"><h2>Dates and updates</h2><p>The library was written in ${LIBRARY_EDITION}. There are no invented per-page publish dates. When a page is substantively refreshed, its byline carries the review month. Thinnest top-traffic pages get refreshed first by measurement, not by calendar.</p></section>
-  <section class="block"><h2>Corrections and updates</h2><p>Guides link to their sources so consequential claims can be checked directly. When evidence, platform documentation or measurement guidance changes, the affected page is reviewed and its byline records the review edition.</p></section></div>`;
+  <section class="block"><h2>Corrections and updates</h2><p>Guides link to their sources so consequential claims can be checked directly. When evidence, platform documentation or measurement guidance changes, the affected page is reviewed and its byline records the review edition. To report an error, see <a href="${LINK}/contact/">contact</a>.</p></section></div>`;
+}
+function renderContact(){
+  setSEO({ title:"Contact — MarketersGuide.org", path:"/contact/", description:"How to report an error, suggest a topic, or cite MarketersGuide.org.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Contact",path:"/contact/"}]) });
+  app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Contact"}])}
+  <p class="eyebrow">Contact</p><h1>Contact</h1>
+  <p class="lede">Corrections first, suggestions welcome. No pitches, no link schemes.</p>
+  <section class="block"><h2>Email</h2><p>For anything below: <a href="mailto:info@marketersguide.org">info@marketersguide.org</a>. Include the page URL and the exact sentence for corrections; reports with a primary source get priority.</p></section>
+  <section class="block"><h2>Report an error</h2><p>Found something wrong — a broken link, an outdated platform limit, a number that no longer holds? Send the page URL, the exact sentence, and (if you have it) the current source. Consequential errors are reviewed against primary documentation and the fix is recorded in the page byline. See <a href="${LINK}/about/">how this library is written</a> for the editorial standard corrections are judged against.</p></section>
+  <section class="block"><h2>Suggest a topic</h2><p>Topic suggestions must name the searcher: who is asking, what decision the answer changes, and why the existing guides do not cover it. Suggestions that describe a real, unanswered question go into the topic backlog; the rest do not.</p></section>
+  <section class="block"><h2>Cite this library</h2><p>You may quote short passages with attribution and a link to the page. Do not republish full guides. Flagship guides carry cited sources — prefer the primary source when it settles the claim.</p></section></div>`;
 }
 function render404(){
   setSEO({ title:"Page not found — MarketersGuide.org", path:"/404/", description:"The page you requested does not exist. Search the library or browse the sitemap.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Not found",path:"/404/"}]) });
@@ -558,6 +568,7 @@ export function renderPath(pathname){
   if (seg[0] === "sitemap" && seg.length === 1) return renderSitemap();
   if (seg[0] === "resources" && seg.length === 1) return renderResources();
   if (seg[0] === "about" && seg.length === 1) return renderAbout();
+  if (seg[0] === "contact" && seg.length === 1) return renderContact();
   if (seg[0] === "admin" && seg.length === 1) return renderAdmin();
   if (seg[0] === "case-studies" && seg.length === 1) return renderCaseIndex();
   if (seg[0] === "blog" && seg.length === 1) return renderBlogIndex();
