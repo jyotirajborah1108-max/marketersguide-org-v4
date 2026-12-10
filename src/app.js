@@ -146,7 +146,8 @@ function caseCard(cs){ return `<a class="card" href="${LINK}/${cs.slug}/"><span 
 function blogCard(b){ return `<a class="card" href="${LINK}/blog/${b.slug}/"><span class="card-num">${b.tag}</span><h3>${b.title}</h3><p>${b.excerpt}</p><span class="card-meta">Read article →</span></a>`; }
 
 const HUB_META = {
-  "marketing-strategy": ["Marketing Strategies (2026): 16 Playbooks That Work | MarketersGuide.org", "16 in-depth marketing strategy guides: planning, positioning, go-to-market, budgets — with methods, examples and FAQs."]
+  "marketing-strategy": ["Marketing Strategies (2026): 16 Playbooks That Work | MarketersGuide.org", "16 in-depth marketing strategy guides: planning, positioning, go-to-market, budgets — with methods, examples and FAQs."],
+  "marketing-frameworks": ["Marketing Frameworks (2026): STP, 4Ps, Ansoff + More | MarketersGuide.org", "Classic marketing models that still work: STP, 4Ps, Ansoff, Porter — each explained with a worked example and FAQs."]
 };
 function renderCategory(slug){
   const c = CATEGORIES.find(x => x.slug === slug); if (!c) return render404();
