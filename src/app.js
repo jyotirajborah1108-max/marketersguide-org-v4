@@ -86,8 +86,8 @@ function libraryCta(){
 /* ---------- pages ---------- */
 function renderHome(){
   const total = CATEGORIES.reduce((a,c)=>a+c.topics.length,0);
-  setSEO({ title:"MarketersGuide.org — Understand Marketing. Master the Discipline.", path:"/",
-    description:`The complete guide to marketing knowledge: 15 disciplines, ${total} guides, frameworks, industry playbooks, case studies and templates.`,
+  setSEO({ title:"Marketing Guide (2026): 277 Free Guides Across 15 Disciplines | MarketersGuide.org", path:"/",
+    description:`The complete marketing guide: 277 in-depth guides across 15 disciplines — strategy, SEO, content, email, analytics — with methods, examples and FAQs.`,
     jsonLd:[orgLd,{"@context":"https://schema.org","@type":"WebSite",name:"MarketersGuide.org",url:DOMAIN+"/",potentialAction:{"@type":"SearchAction",target:DOMAIN+"/search/?q={query}", "query-input":"required name=query"}}] });
   app.innerHTML = `
   <section class="hero"><div class="wrap">
@@ -140,12 +140,16 @@ function renderHome(){
 function caseCard(cs){ return `<a class="card" href="${LINK}/${cs.slug}/"><span class="card-num">Case</span><h3>${cs.title}</h3><p>${cs.description}</p><span class="card-meta">${cs.result} →</span></a>`; }
 function blogCard(b){ return `<a class="card" href="${LINK}/blog/${b.slug}/"><span class="card-num">${b.tag}</span><h3>${b.title}</h3><p>${b.excerpt}</p><span class="card-meta">Read article →</span></a>`; }
 
+const HUB_META = {
+  "marketing-strategy": ["Marketing Strategies (2026): 16 Playbooks That Work | MarketersGuide.org", "16 in-depth marketing strategy guides: planning, positioning, go-to-market, budgets — with methods, examples and FAQs."]
+};
 function renderCategory(slug){
   const c = CATEGORIES.find(x => x.slug === slug); if (!c) return render404();
   const others = CATEGORIES.filter(x => x.slug !== slug);
   const rel = CATEGORIES[(CATEGORIES.indexOf(c)+3)%CATEGORIES.length];
-  setSEO({ title:`${c.title} Guides | MarketersGuide.org`, path:`/${c.slug}/`,
-    description:`${c.topics.length} in-depth ${c.title.replace(/\s*\(.*?\)\s*/g, "").toLowerCase()} guides with definitions, method, examples and FAQs.`,
+  const hubMeta = HUB_META[c.slug];
+  setSEO({ title: hubMeta ? hubMeta[0] : `${c.title} Guides | MarketersGuide.org`, path:`/${c.slug}/`,
+    description: hubMeta ? hubMeta[1] : `${c.topics.length} in-depth ${c.title.replace(/\s*\(.*?\)\s*/g, "").toLowerCase()} guides with definitions, method, examples and FAQs.`,
     jsonLd: crumbLd([{name:"Home",path:"/"},{name:c.title,path:`/${c.slug}/`}]) });
   app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:c.title}])}
   <p class="eyebrow">Discipline ${c.num} of 15</p><h1>${c.title}</h1>
@@ -277,6 +281,10 @@ const COLLECTIONS = [
   { items: BUSINESS_TYPES, kind:"Marketing by business type", parent:"Business types" },
   { items: CAREERS, kind:"Marketing education & careers", parent:"Careers" }
 ];
+const COLL_META = {
+  "marketing-skills": ["How to Improve Marketing Skills (2026): 12 Skills + Plan | MarketersGuide.org", "The 12 marketing skills that matter in 2026 — positioning, research, writing, data, experimentation, AI fluency — plus a 90-day learning plan."],
+  "financial-services-marketing": ["Financial Services Marketing (2026): Compliance-First Playbook | MarketersGuide.org", "Grow a bank, insurer or advisory firm: compliant acquisition, trust-building content and retention — with examples and FAQs."]
+};
 function renderCollection(a, b){
   if (a === "case-studies" && !b){ return renderCaseIndex(); }
   if (a === "blog" && !b){ return renderBlogIndex(); }
@@ -288,7 +296,8 @@ function renderCollection(a, b){
       const g = COLLECTION_GUIDES[it.slug];
       if (g) return renderCollectionGuide(it, col, g);
       const rel = CATEGORIES.slice(0,4);
-      setSEO({ title:`${it.title} — Complete Guide | MarketersGuide.org`, path:`/${it.slug}/`, description:`${it.description}`, jsonLd: crumbLd([{name:"Home",path:"/"},{name:it.title,path:`/${it.slug}/`}]) });
+      const cm = COLL_META[it.slug];
+      setSEO({ title: cm ? cm[0] : `${it.title} — Complete Guide | MarketersGuide.org`, path:`/${it.slug}/`, description: cm ? cm[1] : `${it.description}`, jsonLd: crumbLd([{name:"Home",path:"/"},{name:it.title,path:`/${it.slug}/`}]) });
       app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:col.parent},{name:it.title}])}
       <p class="eyebrow">${col.kind}</p><h1>${it.title}</h1><div class="answer"><b>In brief:</b> ${it.description}</div>
       <section class="block"><h2>Strategy for ${it.title.toLowerCase()}</h2><ol class="steps">
@@ -319,8 +328,9 @@ function renderCollectionGuide(it, col, g){
   const sections = sectionsWithIds(g.sections);
   const rel = CATEGORIES.slice(0,4);
   const words = [...g.intro, ...g.sections.map(s=>s.body)].join(" ").split(" ").length + 400;
-  setSEO({ title:`${it.title} — Complete Guide | MarketersGuide.org`, path:`/${it.slug}/`,
-    description:`${it.description} Strategy, channels and measurement.`,
+  const cm2 = COLL_META[it.slug];
+  setSEO({ title: cm2 ? cm2[0] : `${it.title} — Complete Guide | MarketersGuide.org`, path:`/${it.slug}/`,
+    description: cm2 ? cm2[1] : `${it.description} Strategy, channels and measurement.`,
     jsonLd:[...crumbLd([{name:"Home",path:"/"},{name:col.parent,path:"/sitemap/"},{name:it.title,path:`/${it.slug}/`}])
       .map(x=>x),
       {"@context":"https://schema.org","@type":"Article",headline:it.title,datePublished:"2026-11",author:{"@type":"Organization",name:"Marketers Guide"},about:col.kind},
@@ -359,7 +369,7 @@ function renderCase(slug){
   <section class="block"><h2>More case studies</h2><div class="grid3">${CASE_STUDIES.filter(x=>x.slug!==slug).slice(0,3).map(caseCard).join("")}</div></section></div>`;
 }
 function renderBlogIndex(){
-  setSEO({ title:"Journal — MarketersGuide.org", path:"/blog/", description:"Editorial analysis: strategy notes, measurement, AI search, careers and craft.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Journal",path:"/blog/"}]) });
+  setSEO({ title:"Marketing Blog (2026): Strategy Notes, Data + AI Search | MarketersGuide.org", path:"/blog/", description:"Practical marketing analysis: strategy teardowns, measurement guides, AI search playbooks and career advice — new every week.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Journal",path:"/blog/"}]) });
   app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Journal"}])}<h1>Journal</h1><p class="lede">Editorial thinking that complements the reference library — slower, opinionated, practical.</p><div class="grid">${BLOG_POSTS.map(blogCard).join("")}</div></div>`;
 }
 function renderBlogPost(slug){
