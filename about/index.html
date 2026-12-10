@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- theme-init:start -->
+<script>try{var mg_t=localStorage.getItem("mg_theme");if(mg_t!=="dark"&&mg_t!=="light")mg_t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=mg_t;}catch(mg_e){}</script>
+<!-- theme-init:end -->
 <meta name="description" content="MarketersGuide.org is a structured marketing reference library: 277 guides across 15 disciplines, industry playbooks, templates and case studies. Start here.">
 <link rel="canonical" href="https://marketersguide.org/about/">
 <meta name="robots" content="index,follow">
@@ -97,10 +100,31 @@ footer .footh{color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:
 footer a{color:#cbd5e1;text-decoration:none;display:block;padding:3px 0}footer a:hover{color:#fff}
 .foot-base{border-top:1px solid #26314d;padding:16px 20px;text-align:center;font-size:12px;color:#94a3b8;max-width:1120px;margin:0 auto}
 @media(max-width:1024px){nav#siteNav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;padding:10px;border-bottom:1px solid var(--line)}body.navopen nav#siteNav{display:flex}.hasdrop .drop{position:static;display:block;box-shadow:none;border:0;max-height:none}#navToggle{display:block}.searchbox{display:none}.split{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
+/* night-mode:start */
+#themeToggle{margin-left:10px;background:none;border:1px solid var(--line);border-radius:999px;width:32px;height:32px;font-size:15px;line-height:1;cursor:pointer;color:var(--ink);flex:none}
+#themeToggle:hover{border-color:var(--accent)}
+html[data-theme="dark"]{color-scheme:dark;--paper:#0e1322;--ink:#e9ecf3;--muted:#9aa5bb;--line:#263049;--card:#161d33;--accent:#8cabff;--accent2:#4ade9e}
+html[data-theme="dark"] .topbar{background:rgba(14,19,34,.96)}
+html[data-theme="dark"] nav#siteNav>a:hover,html[data-theme="dark"] .dropbtn:hover{background:#1f2942}
+html[data-theme="dark"] .chiplink,html[data-theme="dark"] .toc,html[data-theme="dark"] .defs>div,html[data-theme="dark"] ol.steps li,html[data-theme="dark"] ul.ticks li,html[data-theme="dark"] .faqs details,html[data-theme="dark"] .facts>div,html[data-theme="dark"] .results .result,html[data-theme="dark"] .sug,html[data-theme="dark"] .drop{background:var(--card);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .searchbox input,html[data-theme="dark"] .searchbig input,html[data-theme="dark"] .form input,html[data-theme="dark"] .form select,html[data-theme="dark"] .form textarea{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] input::placeholder{color:var(--muted)}
+html[data-theme="dark"] .sug a{border-bottom-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .sug a:hover,html[data-theme="dark"] .drop a:hover{background:#1f2942}
+html[data-theme="dark"] .answer{background:#16213c}
+html[data-theme="dark"] .faqs details p,html[data-theme="dark"] .defs dd{color:#c3cad8}
+html[data-theme="dark"] .btn{background:#2f6bff;color:#fff}
+html[data-theme="dark"] .searchbig button{background:#0b6e4e;color:#fff}
+html[data-theme="dark"] #navToggle{color:var(--ink)}
+html[data-theme="dark"] img{filter:brightness(.93)}
+html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:var(--line)}
+@media(max-width:1024px){#themeToggle{margin-left:auto}#navToggle{margin-left:8px}}
+/* night-mode:end */
 </style>
 
 <header class="topbar"><div class="topbar-in">
 <a class="brand" href="/"><span class="brand-mark">M</span><span><b style="white-space:nowrap">Marketers Guide <span style="font-size:10px;letter-spacing:.5px;color:#1f5eff;background:#eef2ff;border:1px solid #c9d6ff;border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap;vertical-align:2px">v.1</span></b><small>Understand Marketing. Master the Discipline.</small></span></a>
+<button id="themeToggle" aria-label="Toggle night mode" title="Night mode">☾</button>
 <button id="navToggle" aria-label="Menu">&#9776;</button>
 <nav id="siteNav" aria-label="Primary">
 <a href="/">Home</a>
@@ -138,6 +162,7 @@ footer a{color:#cbd5e1;text-decoration:none;display:block;padding:3px 0}footer a
   <section class="block"><h2>How a guide is built</h2><ol class="steps"><li><b>Define the job.</b> One intent per page, checked against what searchers actually ask.</li><li><b>Write to the procedure.</b> Definition, method, worked example with numbers, mistakes, FAQs — no filler sections.</li><li><b>Show the evidence.</b> Peer-reviewed papers first, then industry studies, then official docs — each with a plain-English note on what it means for you.</li><li><b>State the limits.</b> Every guide says where it does not apply. Frameworks chained, not worshipped.</li></ol></section>
   <section class="block"><h2>Money and measurement topics</h2><p>CAC, ROI, ROAS and attribution pages show formulas with numerators, windows and baseline warnings. They recommend triangulation (last-click for direction, cohorts for pattern, incrementality for causality) and never present a single metric as truth. No affiliate placements: tool pages score by job and total cost, and say what to skip.</p></section>
   <section class="block"><h2>What this site is not</h2><ul class="ticks"><li>No news cycle and no hot takes — pages are reference editions, reviewed, not rushed.</li><li>No guru advice without evidence — claims link to sources you can inspect.</li><li>No pay-to-rank tool lists — no affiliate placements anywhere.</li></ul></section>
+  <section class="block"><h2>Recent corrections</h2><p>Corrections are published here, not silently absorbed. December 2026: fixed the churn-adjusted payback maths in the <a href="/marketing-analytics/customer-acquisition-cost/">customer acquisition cost guide</a> — with 5% monthly churn, a $150 CAC at $50 monthly profit pays back in about 3.2 months, not past five as previously stated; the full month-by-month walk is now shown so readers can check it. Replaced generic homepage source links with specific cited pages plus plain-English notes on every money-topic guide (acquisition cost, lifetime value, ROI, ROAS, attribution, CPA, budget, conversion tracking). Rewrote several hundred template-generated sentences where topic names had been substituted into fixed grammar. Each fix sits inside the affected page's December 2026 review.</p></section>
   <section class="block"><h2>Dates, corrections and contact</h2><p>The library was written in November 2026. There are no invented per-page publish dates; substantively refreshed pages carry the review month in the byline. Found an error — a broken link, an outdated platform limit, a number that no longer holds? Send the page URL and the exact sentence to <a href="/contact/">contact</a>; consequential errors are checked against primary documentation and the fix is recorded in the byline. You may quote short passages with attribution and a link; do not republish full guides.</p></section></div></main>
 
 <footer><div class="foot-grid">
@@ -148,7 +173,7 @@ footer a{color:#cbd5e1;text-decoration:none;display:block;padding:3px 0}footer a
 <div><h3 class="footh">Library</h3><a href="/case-studies/">Case Studies</a><a href="/blog/">Journal</a><a href="/resources/">Templates &amp; Resources</a><a href="/sitemap/">Sitemap</a><a href="/about/">How we write</a><a href="/contact/">Contact</a></div>
 </div><div class="foot-base">© <span id="year">2026</span> MarketersGuide.org — Understand Marketing. Master the Discipline. · <a href="/sitemap/" style="display:inline">Sitemap</a></div></footer>
 
-<script type="module" src="/src/app.js?v=26dca3186657"></script>
+<script type="module" src="/src/app.js?v=e609cd26c946"></script>
 
 </body>
 </html>
