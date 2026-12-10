@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- theme-init:start -->
+<script>try{var mg_t=localStorage.getItem("mg_theme");if(mg_t!=="dark"&&mg_t!=="light")mg_t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=mg_t;}catch(mg_e){}</script>
+<!-- theme-init:end -->
 <meta name="description" content="Marketing Budget explained: diagnosis, choices, budgets, sequencing, mistakes and FAQs. marketing strategy &amp; planning guide.">
 <link rel="canonical" href="https://marketersguide.org/marketing-strategy/marketing-budget/">
 <meta name="robots" content="index,follow">
@@ -97,10 +100,31 @@ footer .footh{color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:
 footer a{color:#cbd5e1;text-decoration:none;display:block;padding:3px 0}footer a:hover{color:#fff}
 .foot-base{border-top:1px solid #26314d;padding:16px 20px;text-align:center;font-size:12px;color:#94a3b8;max-width:1120px;margin:0 auto}
 @media(max-width:1024px){nav#siteNav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;padding:10px;border-bottom:1px solid var(--line)}body.navopen nav#siteNav{display:flex}.hasdrop .drop{position:static;display:block;box-shadow:none;border:0;max-height:none}#navToggle{display:block}.searchbox{display:none}.split{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
+/* night-mode:start */
+#themeToggle{margin-left:10px;background:none;border:1px solid var(--line);border-radius:999px;width:32px;height:32px;font-size:15px;line-height:1;cursor:pointer;color:var(--ink);flex:none}
+#themeToggle:hover{border-color:var(--accent)}
+html[data-theme="dark"]{color-scheme:dark;--paper:#0e1322;--ink:#e9ecf3;--muted:#9aa5bb;--line:#263049;--card:#161d33;--accent:#8cabff;--accent2:#4ade9e}
+html[data-theme="dark"] .topbar{background:rgba(14,19,34,.96)}
+html[data-theme="dark"] nav#siteNav>a:hover,html[data-theme="dark"] .dropbtn:hover{background:#1f2942}
+html[data-theme="dark"] .chiplink,html[data-theme="dark"] .toc,html[data-theme="dark"] .defs>div,html[data-theme="dark"] ol.steps li,html[data-theme="dark"] ul.ticks li,html[data-theme="dark"] .faqs details,html[data-theme="dark"] .facts>div,html[data-theme="dark"] .results .result,html[data-theme="dark"] .sug,html[data-theme="dark"] .drop{background:var(--card);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .searchbox input,html[data-theme="dark"] .searchbig input,html[data-theme="dark"] .form input,html[data-theme="dark"] .form select,html[data-theme="dark"] .form textarea{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] input::placeholder{color:var(--muted)}
+html[data-theme="dark"] .sug a{border-bottom-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .sug a:hover,html[data-theme="dark"] .drop a:hover{background:#1f2942}
+html[data-theme="dark"] .answer{background:#16213c}
+html[data-theme="dark"] .faqs details p,html[data-theme="dark"] .defs dd{color:#c3cad8}
+html[data-theme="dark"] .btn{background:#2f6bff;color:#fff}
+html[data-theme="dark"] .searchbig button{background:#0b6e4e;color:#fff}
+html[data-theme="dark"] #navToggle{color:var(--ink)}
+html[data-theme="dark"] img{filter:brightness(.93)}
+html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:var(--line)}
+@media(max-width:1024px){#themeToggle{margin-left:auto}#navToggle{margin-left:8px}}
+/* night-mode:end */
 </style>
 
 <header class="topbar"><div class="topbar-in">
 <a class="brand" href="/"><span class="brand-mark">M</span><span><b style="white-space:nowrap">Marketers Guide <span style="font-size:10px;letter-spacing:.5px;color:#1f5eff;background:#eef2ff;border:1px solid #c9d6ff;border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap;vertical-align:2px">v.1</span></b><small>Understand Marketing. Master the Discipline.</small></span></a>
+<button id="themeToggle" aria-label="Toggle night mode" title="Night mode">☾</button>
 <button id="navToggle" aria-label="Menu">&#9776;</button>
 <nav id="siteNav" aria-label="Primary">
 <a href="/">Home</a>
@@ -142,7 +166,7 @@ footer a{color:#cbd5e1;text-decoration:none;display:block;padding:3px 0}footer a
   <section class="block" id="examples"><h2>Worked examples</h2><h3>The scale-up budget rebuild</h3><p>Inherited 1.4 million spread by precedent across seven channels, pipeline flat. Rebuilt objective-and-task from a 4 million growth target: three funded loops totalling 600,000 plus team, testing reserve and guardrails — total ask lower than precedent, justification infinitely stronger. Pipeline grew sixty percent in a year on reduced spend: the money was always sufficient, it had just never been aimed.</p><h3>The startup's first real budget</h3><p>A seed SaaS with 20,000 monthly to spend built it from one task: 100 trials monthly at allowable 200 CAC. Search pilot (8,000), content foundation (6,000), tools (2,000), reserve (4,000) — every line traceable to trial maths. The search loop proved in ninety days; content compounded behind it. First budget, first profitable cohort, zero waste.</p></section>
   <section class="block" id="toolkit"><h2>Toolkit and templates</h2><ul class="ticks"><li><b>Budget builder.</b> Objectives to programs to unit costs — the task-based total with visible assumptions.</li><li><b>Benchmark table.</b> Category ranges as guardrails with lifecycle adjustments — context, never targets.</li><li><b>Guardrail sheet.</b> Target, trigger and action per budget line — pre-agreed movement rules.</li><li><b>Zero-base questionnaire.</b> Objective, cut scenarios, alternatives, evidence — the five questions per line.</li><li><b>Reforecast template.</b> Restated numbers from actual program economics — quarterly evidence-based reset.</li></ul></section>
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn"><li>Percentage-of-revenue autopilot — shrinking investment exactly when growth needs it most.</li><li>Starving retention — the highest-ROI line cut first because its results are quiet.</li><li>Testing reserve raided for overruns — learning money spent on yesterday's mistakes.</li><li>Treating marketing budget as a one-off project instead of a loop - no owner, no cadence and no reallocation, so learning evaporates.</li><li>Scaling marketing budget before one segment proves - rolling out across channels while the core loop still leaks.</li></ul></section>
-  <section class="block"><h2>Sources</h2><ul class="ticks"><li><a href="https://hbr.org/topic/marketing" rel="noopener nofollow">Harvard Business Review — marketing</a></li><li><a href="https://hbr.org/topic/strategy" rel="noopener nofollow">Harvard Business Review on strategy</a></li><li><a href="https://www.mckinsey.com/capabilities/growth-marketing-and-sales" rel="noopener nofollow">McKinsey on growth and marketing</a></li></ul></section>
+  <section class="block"><h2>Sources</h2><ul class="ticks"><li><a href="https://cmosurvey.org/marketing-budget-and-job-growth-rebound/" rel="noopener nofollow">The CMO Survey — marketing budget and job growth rebound</a><br><span class="tiny">Benchmark data on marketing budgets rebounding with job growth, from the long-running CMO Survey led by Christine Moorman. Calibrate budget asks against market reality.</span></li><li><a href="https://www.forentrepreneurs.com/saas-metrics-2/" rel="noopener nofollow">David Skok — SaaS Metrics 2.0</a><br><span class="tiny">For the payback ceilings that should cap acquisition budgets: growth spend is only justified inside payback bands, and this framework sets them.</span></li><li><a href="https://www.investopedia.com/terms/r/returnoninvestment.asp" rel="noopener nofollow">Investopedia — return on investment (ROI)</a><br><span class="tiny">For the return maths behind every allocation: budgets move to measured returns, and this definition is the formula the reallocation ritual applies.</span></li></ul></section>
   <section class="block"><h2 id="faqs">Frequently asked questions</h2><div class="faqs"><details><summary>How much should a company spend on marketing?</summary><p>It depends on growth stage and margins — B2B often 5–10% of revenue, B2C and high-growth more — but objective-and-task costing beats any benchmark.</p></details><details><summary>How should the budget split?</summary><p>Across acquisition, retention and brand with guardrails, plus a testing reserve — weighted by lifecycle stage and evidence, not tradition.</p></details><details><summary>What is zero-based budgeting?</summary><p>Justifying every line from zero each cycle instead of incrementing last year — kills zombie spend.</p></details><details><summary>What percentage of revenue should marketing be?</summary><p>Ranges vary (B2B often five to ten percent, B2C higher) but decide by objective-and-task maths — benchmarks guardrail the answer, they must never give it.</p></details><details><summary>Who approves the marketing budget?</summary><p>Marketing builds from tasks, finance stress-tests the maths, executives approve the envelope — approval of totals without challenging assumptions is abdication.</p></details><details><summary>When budgets get cut, what goes first?</summary><p>Testing reserves pause before core engines, unproven lines before proven, brand-building before capture — cut by evidence rank, never by equal slices that starve winners and losers alike.</p></details><details><summary>Do agency fees sit inside or outside program budgets?</summary><p>Inside the programs they serve — agencies attached to program economics get managed; fees pooled centrally get ignored until they are bloated.</p></details><details><summary>How do I measure marketing budget without fooling myself?</summary><p>One commercial metric, one efficiency metric and one segmented quality check, reported with finance-actual revenue monthly. Name the decision each metric drives - scale, fix or kill - before you collect it.</p></details><details><summary>How long until marketing budget pays off?</summary><p>Understanding takes an afternoon; competence takes two to three applied cycles (typically 4 to 12 weeks) with weekly review against a baseline. Time-box the first loop and judge on finance-actual outcomes, not activity.</p></details></div></section>
   <section class="block" id="read"><h2>Related guides</h2>
   <p>Continue inside <a href="/marketing-strategy/">Marketing Strategy &amp; Planning</a>: <a href="/marketing-strategy/marketing-plan/">Marketing Plan</a>, <a href="/marketing-strategy/marketing-planning/">Marketing Planning</a>, <a href="/marketing-strategy/marketing-objectives/">Marketing Objectives</a> — each builds on this page with a narrower job to be done.</p>
@@ -160,7 +184,7 @@ footer a{color:#cbd5e1;text-decoration:none;display:block;padding:3px 0}footer a
 <div><h3 class="footh">Library</h3><a href="/case-studies/">Case Studies</a><a href="/blog/">Journal</a><a href="/resources/">Templates &amp; Resources</a><a href="/sitemap/">Sitemap</a><a href="/about/">How we write</a><a href="/contact/">Contact</a></div>
 </div><div class="foot-base">© <span id="year">2026</span> MarketersGuide.org — Understand Marketing. Master the Discipline. · <a href="/sitemap/" style="display:inline">Sitemap</a></div></footer>
 
-<script type="module" src="/src/app.js?v=26dca3186657"></script>
+<script type="module" src="/src/app.js?v=e609cd26c946"></script>
 
 </body>
 </html>
