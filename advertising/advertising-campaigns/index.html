@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- theme-init:start -->
+<script>try{var mg_t=localStorage.getItem("mg_theme");if(mg_t!=="dark"&&mg_t!=="light")mg_t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=mg_t;}catch(mg_e){}</script>
+<!-- theme-init:end -->
 <meta name="description" content="Advertising Campaigns explained: cases, mechanisms, adaptations, mistakes and FAQs. advertising &amp; media planning guide.">
 <link rel="canonical" href="https://marketersguide.org/advertising/advertising-campaigns/">
 <meta name="robots" content="index,follow">
@@ -97,10 +100,31 @@ footer .footh{color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:
 footer a{color:#cbd5e1;text-decoration:none;display:block;padding:3px 0}footer a:hover{color:#fff}
 .foot-base{border-top:1px solid #26314d;padding:16px 20px;text-align:center;font-size:12px;color:#94a3b8;max-width:1120px;margin:0 auto}
 @media(max-width:1024px){nav#siteNav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;padding:10px;border-bottom:1px solid var(--line)}body.navopen nav#siteNav{display:flex}.hasdrop .drop{position:static;display:block;box-shadow:none;border:0;max-height:none}#navToggle{display:block}.searchbox{display:none}.split{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
+/* night-mode:start */
+#themeToggle{margin-left:10px;background:none;border:1px solid var(--line);border-radius:999px;width:32px;height:32px;font-size:15px;line-height:1;cursor:pointer;color:var(--ink);flex:none}
+#themeToggle:hover{border-color:var(--accent)}
+html[data-theme="dark"]{color-scheme:dark;--paper:#0e1322;--ink:#e9ecf3;--muted:#9aa5bb;--line:#263049;--card:#161d33;--accent:#8cabff;--accent2:#4ade9e}
+html[data-theme="dark"] .topbar{background:rgba(14,19,34,.96)}
+html[data-theme="dark"] nav#siteNav>a:hover,html[data-theme="dark"] .dropbtn:hover{background:#1f2942}
+html[data-theme="dark"] .chiplink,html[data-theme="dark"] .toc,html[data-theme="dark"] .defs>div,html[data-theme="dark"] ol.steps li,html[data-theme="dark"] ul.ticks li,html[data-theme="dark"] .faqs details,html[data-theme="dark"] .facts>div,html[data-theme="dark"] .results .result,html[data-theme="dark"] .sug,html[data-theme="dark"] .drop{background:var(--card);border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .searchbox input,html[data-theme="dark"] .searchbig input,html[data-theme="dark"] .form input,html[data-theme="dark"] .form select,html[data-theme="dark"] .form textarea{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] input::placeholder{color:var(--muted)}
+html[data-theme="dark"] .sug a{border-bottom-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] .sug a:hover,html[data-theme="dark"] .drop a:hover{background:#1f2942}
+html[data-theme="dark"] .answer{background:#16213c}
+html[data-theme="dark"] .faqs details p,html[data-theme="dark"] .defs dd{color:#c3cad8}
+html[data-theme="dark"] .btn{background:#2f6bff;color:#fff}
+html[data-theme="dark"] .searchbig button{background:#0b6e4e;color:#fff}
+html[data-theme="dark"] #navToggle{color:var(--ink)}
+html[data-theme="dark"] img{filter:brightness(.93)}
+html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:var(--line)}
+@media(max-width:1024px){#themeToggle{margin-left:auto}#navToggle{margin-left:8px}}
+/* night-mode:end */
 </style>
 
 <header class="topbar"><div class="topbar-in">
 <a class="brand" href="/"><span class="brand-mark">M</span><span><b style="white-space:nowrap">Marketers Guide <span style="font-size:10px;letter-spacing:.5px;color:#1f5eff;background:#eef2ff;border:1px solid #c9d6ff;border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap;vertical-align:2px">v.1</span></b><small>Understand Marketing. Master the Discipline.</small></span></a>
+<button id="themeToggle" aria-label="Toggle night mode" title="Night mode">☾</button>
 <button id="navToggle" aria-label="Menu">&#9776;</button>
 <nav id="siteNav" aria-label="Primary">
 <a href="/">Home</a>
@@ -160,7 +184,7 @@ footer a{color:#cbd5e1;text-decoration:none;display:block;padding:3px 0}footer a
 <div><h3 class="footh">Library</h3><a href="/case-studies/">Case Studies</a><a href="/blog/">Journal</a><a href="/resources/">Templates &amp; Resources</a><a href="/sitemap/">Sitemap</a><a href="/about/">How we write</a><a href="/contact/">Contact</a></div>
 </div><div class="foot-base">© <span id="year">2026</span> MarketersGuide.org — Understand Marketing. Master the Discipline. · <a href="/sitemap/" style="display:inline">Sitemap</a></div></footer>
 
-<script type="module" src="/src/app.js?v=26dca3186657"></script>
+<script type="module" src="/src/app.js?v=e609cd26c946"></script>
 
 </body>
 </html>
