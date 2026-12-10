@@ -89,6 +89,8 @@ function renderHome(){
   setSEO({ title:"Marketing Guide (2026): 277 Free Guides Across 15 Disciplines | MarketersGuide.org", path:"/",
     description:`The complete marketing guide: 277 in-depth guides across 15 disciplines — strategy, SEO, content, email, analytics — with methods, examples and FAQs.`,
     jsonLd:[orgLd,{"@context":"https://schema.org","@type":"WebSite",name:"MarketersGuide.org",url:DOMAIN+"/",potentialAction:{"@type":"SearchAction",target:DOMAIN+"/search/?q={query}", "query-input":"required name=query"}}] });
+  const HOME_ORDER = ["marketing-fundamentals","content-marketing","martech-ai","digital-marketing","sales-conversion","market-research","advertising","branding","social-media-marketing","ppc","marketing-strategy","marketing-frameworks","marketing-analytics","seo","email-marketing"];
+  const orderedCats = [...CATEGORIES].sort((a,b)=>HOME_ORDER.indexOf(a.slug)-HOME_ORDER.indexOf(b.slug));
   app.innerHTML = `
   <section class="hero"><div class="wrap">
     <p class="eyebrow">The complete marketing knowledge platform</p>
@@ -105,8 +107,11 @@ function renderHome(){
         <a class="card" href="${LINK}/seo/keyword-clustering/"><span class="card-num">SEO</span><h3>Keyword Clustering</h3><p>Use SERP overlap to group keywords by intent, choose one parent URL and prevent cannibalisation.</p><span class="card-meta">Read the flagship guide →</span></a>
         <a class="card" href="${LINK}/marketing-analytics/customer-acquisition-cost/"><span class="card-num">Analytics</span><h3>Customer Acquisition Cost</h3><p>Count the full cost of winning a customer, judge payback and LTV:CAC, and lower CAC structurally.</p><span class="card-meta">Read the flagship guide →</span></a>
       </div></section>
+    <section class="block"><div class="sechead"><h2>Popular right now</h2><a href="${LINK}/sitemap/">Full sitemap →</a></div>
+      <p>What readers search for most this month.</p>
+      <div class="chips"><a class="chiplink" href="${LINK}/marketing-strategy/">Marketing strategies</a><a class="chiplink" href="${LINK}/marketing-skills/">How to improve marketing skills</a><a class="chiplink" href="${LINK}/content-marketing/content-creation/">Content creation guide</a><a class="chiplink" href="${LINK}/email-marketing/email-marketing/">Email marketing guide</a><a class="chiplink" href="${LINK}/social-media-marketing/influencer-marketing/">Influencer marketing guide</a><a class="chiplink" href="${LINK}/marketing-fundamentals/b2b-marketing/">B2B marketing</a></div></section>
     <section class="block"><div class="sechead"><h2>Explore the 15 disciplines</h2><a href="${LINK}/sitemap/">Full sitemap →</a></div>
-      <div class="grid">${CATEGORIES.map(catCard).join("")}</div></section>
+      <div class="grid">${orderedCats.map(catCard).join("")}</div></section>
     <section class="block split">
       <div><h2>Start with a learning path</h2>
       <ol class="paths">
