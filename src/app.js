@@ -283,7 +283,11 @@ const COLLECTIONS = [
 ];
 const COLL_META = {
   "marketing-skills": ["How to Improve Marketing Skills (2026): 12 Skills + Plan | MarketersGuide.org", "The 12 marketing skills that matter in 2026 — positioning, research, writing, data, experimentation, AI fluency — plus a 90-day learning plan."],
-  "financial-services-marketing": ["Financial Services Marketing (2026): Compliance-First Playbook | MarketersGuide.org", "Grow a bank, insurer or advisory firm: compliant acquisition, trust-building content and retention — with examples and FAQs."]
+  "financial-services-marketing": ["Financial Services Marketing (2026): Compliance-First Playbook | MarketersGuide.org", "Grow a bank, insurer or advisory firm: compliant acquisition, trust-building content and retention — with examples and FAQs."],
+  "b2b-marketing": ["B2B Marketing Playbook (2026): ABM, Demand Gen + Alignment | MarketersGuide.org", "Committee selling across long cycles: ABM, content, outbound, events and sales alignment — with examples and FAQs."],
+  "healthcare-marketing": ["Healthcare Marketing (2026): Trust + Compliance Playbook | MarketersGuide.org", "Trust-first patient acquisition: compliance-aware content, reviews, local search and referral systems — with examples."],
+  "tourism-marketing": ["Tourism Marketing (2026): Bookings Playbook for Every Season | MarketersGuide.org", "Fill rooms and tours year-round: seasonal campaigns, OTA vs direct, reviews and packages — with examples and FAQs."],
+  "retail-marketing": ["Retail Marketing (2026): Foot Traffic + Local Sales Playbook | MarketersGuide.org", "Drive store visits and local sales: local SEO, offers, events and loyalty — with examples and FAQs."]
 };
 function renderCollection(a, b){
   if (a === "case-studies" && !b){ return renderCaseIndex(); }
