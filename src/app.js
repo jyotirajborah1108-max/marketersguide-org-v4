@@ -13,6 +13,25 @@ function relatedPostsFor(catSlug, n=3){
 }
 import { directAnswer, keyConcepts, stepsFor, examplesFor, mistakesFor, faqsFor, openerFor, topicMeta, relatedTopics, topicMapFor, clusterOf, LIBRARY_EDITION, authorityLinks } from "./content.js";
 import { getGuide } from "./guides.js";
+import { GUIDE_INTENT } from "./intent.js";
+import { searcherIntentFor } from "./searcher-intent.js";
+const INTENT_LABEL = { informational:"learn how it works", commercial:"compare options", transactional:"do or use something", navigational:"find your way around" };
+function smTip(kw, intent){ return `Target: ${kw} · Intent: ${intent} (${INTENT_LABEL[intent] || intent})`; }
+function smGuideLink(cat, t){
+  const key = cat.slug + "/" + slugify(t);
+  const meta = GUIDE_INTENT[key] || [t.toLowerCase(), "informational"];
+  let extra = "", wantsAttr = "";
+  try {
+    const si = searcherIntentFor(cat.slug, t, getGuide(cat.slug, slugify(t)), meta[1]);
+    extra = " — " + si.wants.slice(0, 2).join("; ");
+    wantsAttr = ` data-wants="${si.wants.slice(0, 3).join(" | ").replace(/"/g, "&quot;")}"`;
+  } catch { /* static fallback: keep funnel-only tip */ }
+  const tip = (smTip(meta[0], meta[1]) + extra).replace(/"/g, "&quot;");
+  return `<a class="chiplink" href="${LINK}/${key}/" title="${tip}" data-intent="${meta[1]}" data-keyword="${meta[0].replace(/"/g, "&quot;")}"${wantsAttr}>${t}</a>`;
+}
+function smLink(href, text, kw, intent){
+  return `<a class="chiplink" href="${href}" title="${smTip(kw, intent).replace(/"/g, "&quot;")}" data-intent="${intent}" data-keyword="${kw.replace(/"/g, "&quot;")}">${text}</a>`;
+}
 
 const isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
 const $ = (s, r=document) => r.querySelector(s);
@@ -22,6 +41,7 @@ const DOMAIN = "https://marketersguide.org";
 const inPerchance = isBrowser && (typeof window.generatorName !== "undefined" || /\.perchance\.org$/.test(location.hostname));
 let LINK = inPerchance ? "#" : "";
 export function __setLinkPrefix(v){ LINK = v; }
+let currentPath = "/"; // updated in setSEO; auto-linking skips self-links
 
 /* ---------- custom pages (admin CMS, localStorage) ---------- */
 function getCustom(){
@@ -41,6 +61,7 @@ function topicIndex(){
 /* ---------- SEO ---------- */
 const OG_IMAGE = "https://user.uploads.dev/file/88e5e75d925699792209fc3c3937100f.jpg";
 function setSEO({ title, description, path, jsonLd }){
+  currentPath = path || currentPath;
   if (seoOutput){ seoOutput = { title, description, path, jsonLd }; return; }
   document.title = title;
   let m = document.querySelector('meta[name="description"]');
@@ -77,7 +98,7 @@ function breadcrumbs(items){
   return `<nav class="crumbs" aria-label="Breadcrumb"><ol>${items.map((it,i)=>`<li>${it.href?`<a href="${it.href}">${it.name}</a>`:`<span aria-current="page">${it.name}</span>`}${i<items.length-1?'<span class="sep">›</span>':""}</li>`).join("")}</ol></nav>`;
 }
 function faqBlock(faqs){
-  return `<section class="block"><h2 id="faqs">Frequently asked questions</h2><div class="faqs">${faqs.map(f=>`<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("")}</div></section>`;
+  return `<section class="block"><h2 id="faqs">Frequently asked questions</h2><div class="faqs">${faqs.map(f=>`<details><summary>${rich(f.q)}</summary><p>${rich(f.a)}</p></details>`).join("")}</div></section>`;
 }
 function libraryCta(){
   return `<section class="block nl"><h2>Put the ideas to work</h2><p>Move from reference to action with practical templates, campaign evidence and the editorial standard behind the library.</p><div class="cta-links"><a href="${LINK}/resources/">Browse practical templates →</a><a href="${LINK}/case-studies/">Read case studies →</a><a href="${LINK}/about/">How we write →</a></div></section>`;
@@ -159,7 +180,7 @@ function renderCategory(slug){
     jsonLd: crumbLd([{name:"Home",path:"/"},{name:c.title,path:`/${c.slug}/`}]) });
   app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:c.title}])}
   <p class="eyebrow">Discipline ${c.num} of 15</p><h1>${c.title}</h1>
-  <p class="lede">${c.description}</p><p>${c.overview}</p>
+  <p class="lede">${rich(c.description)}</p>${paras(c.overview)}
   <div class="toc"><b>On this page</b> · <a href="#guides">All ${c.topics.length} guides</a>${topicMapFor(c.slug) ? ' · <a href="#topical-map">Topical map</a>' : ''} · <a href="#featured">Featured</a> · <a href="#faqx">FAQs</a> · <a href="#next">Keep learning</a></div>
   <section class="block" id="guides"><h2>All ${c.title} guides</h2><div class="chips big">${c.topics.map(t=>topicLink(c,t)).join("")}</div></section>
   ${topicMapSection(c)}
@@ -203,7 +224,6 @@ function clusterBox(c,t){
   return `<div class="answer" id="cluster"><b>Topic cluster</b><br>${crumb}`
     + (sibs.length ? `<br><span class="tiny">Same cluster: </span>${sibs.map(s=>`<a href="${LINK}/${c.slug}/${s}/">${titleOf(s)}</a>`).join(" · ")}` : "")
     + (info.cluster && info.cluster.bridge ? `<br><span class="tiny">Bridge: </span><a href="${LINK}${info.cluster.bridge.href}">${info.cluster.bridge.label}</a>` : "")
-    + (pos >= 0 ? `<br><span class="tiny">Fundamentals path — step ${pos+1} of ${m.path.length}: ${prev ? `<a href="${LINK}/${c.slug}/${prev}/">← ${titleOf(prev)}</a>` : "start"} · ${next ? `<a href="${LINK}/${c.slug}/${next}/">${titleOf(next)} →</a>` : "end"}</span>` : "")
     + `</div>`;
 }
 
@@ -241,18 +261,18 @@ function renderTopic(catSlug, topicSlug){
   app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:c.title,href:`${LINK}/${c.slug}/`},{name:t}])}
   <p class="eyebrow">${c.title}</p><h1>${t}</h1>
   ${byline(kind, when)}
-  <div class="answer"><b>In brief:</b> ${body ? esc(body).split("\n")[0] : g ? esc(g.intro[0]) : directAnswer(t,c)}</div>
+  <div class="answer"><b>In brief:</b> ${body ? esc(body).split("\n")[0] : g ? rich(g.intro[0]) : directAnswer(t,c)}</div>
   ${g ? "" : `<p class="opener">${openerFor(t)}</p>`}
   <nav class="toc" aria-label="Table of contents"><b>Contents</b> · ${g ? sections.map(s=>`<a href="#${s.id}">${esc(s.h)}</a>`).join(" · ") + ' · <a href="#howto">Method</a>' + (g.examples ? ' · <a href="#examples">Examples</a>' : '') + (g.toolkit ? ' · <a href="#toolkit">Toolkit</a>' : '') + ' · <a href="#mistakes">Mistakes</a>' : '<a href="#what">What it is</a> · <a href="#concepts">Key concepts</a> · <a href="#howto">How to apply it</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a>'} · <a href="#faqs">FAQs</a> · <a href="#read">Further reading</a></nav>
   ${clusterBox(c,t)}
   ${body ? `<section class="block"><div class="prose">${esc(body).replace(/\n/g,"<br>")}</div></section>` : g ? `
-  ${g.intro.slice(1).map(p=>`<p>${rich(p)}</p>`).join("")}
-  ${g.keyPoints ? `<div class="answer"><b>Key takeaways</b><ul>${g.keyPoints.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
-  ${sections.map(s=>`<section class="block" id="${s.id}"><h2>${esc(s.h)}</h2><p>${rich(s.body)}</p></section>`).join("")}
-  <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps">${g.steps.map(([k,v])=>`<li><b>${esc(k)}.</b> ${esc(v)}</li>`).join("")}</ol></section>
-  ${g.examples ? `<section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3><p>${rich(x.body)}</p>`).join("")}</section>` : ""}
-  ${g.toolkit ? `<section class="block" id="toolkit"><h2>Toolkit and templates</h2><ul class="ticks">${g.toolkit.map(([k,v])=>`<li><b>${esc(k)}.</b> ${esc(v)}</li>`).join("")}</ul></section>` : ""}
-  <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn">${g.mistakes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
+  ${g.intro.slice(1).map(p=>paras(p)).join("")}
+  ${g.keyPoints ? `<div class="answer"><b>Key takeaways</b><ul>${g.keyPoints.map(k=>`<li>${rich(k)}</li>`).join("")}</ul></div>` : ""}
+  ${sections.map(s=>`<section class="block" id="${s.id}"><h2>${esc(s.h)}</h2>${paras(s.body)}</section>`).join("")}
+  <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps">${g.steps.map(([k,v])=>`<li><b>${esc(k)}.</b> ${rich(v)}</li>`).join("")}</ol></section>
+  ${g.examples ? `<section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3>${paras(x.body)}`).join("")}</section>` : ""}
+  ${g.toolkit ? `<section class="block" id="toolkit"><h2>Toolkit and templates</h2><ul class="ticks">${g.toolkit.map(([k,v])=>`<li><b>${esc(k)}.</b> ${rich(v)}</li>`).join("")}</ul></section>` : ""}
+  <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn">${g.mistakes.map(x=>`<li>${rich(x)}</li>`).join("")}</ul></section>
   <section class="block"><h2>Sources</h2><ul class="ticks">${g.sources.map(s=>`<li><a href="${s.url}" rel="noopener nofollow">${esc(s.label)}</a>${s.note?`<br><span class="tiny">${esc(s.note)}</span>`:""}</li>`).join("")}</ul></section>` : `
   <section class="block" id="what"><h2>What ${t.toLowerCase()} means</h2><p>${directAnswer(t,c)}</p>
   <p>Inside ${c.title.toLowerCase()}, this topic answers one specific job: ${c.tagline.toLowerCase()} Where neighbouring guides describe the landscape, this one gives you the working procedure — precise enough to brief, budget and measure.</p></section>
@@ -270,7 +290,148 @@ function renderTopic(catSlug, topicSlug){
   ${libraryCta()}</div>`;
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
-function rich(s){ return esc(s).replace(/\[([^\]\n]+)\]\(#\/([a-z0-9\/\-?=&#;%.+_~:]+)\)/g, (m,a,p)=>`<a href="${LINK}/${p}">${a}</a>`); }
+/* Wikipedia-style auto-linking: every prose paragraph links its key terms to
+   their guides. Dictionary = all 277 topics (+short forms) + curated aliases
+   (Porter, STP, SWOT, CAC, ...). First mention per target per paragraph wins;
+   never links the page to itself; never touches existing manual/markdown links. */
+const WIKI_SINGLES = new Set(["porter","ansoff","maslow","swot","stp","pestle","aida","race","bcg","cac","ltv","roi","roas","cpa","cpc","mql","sql","4ps","7ps","4cs","backlinks","remarketing","retargeting","copywriting","blogging","storytelling","frameworks","segmentation","targeting","positioning","funnel","persona","journey","attribution","dashboard"]);
+const WIKI_STRIP = new Set(["framework","model","matrix","theory"]);
+const WIKI_ALIASES = [["porter","/marketing-frameworks/porters-five-forces/"],["five forces","/marketing-frameworks/porters-five-forces/"],["stp","/marketing-frameworks/stp-marketing-model/"],["segmentation","/marketing-frameworks/stp-marketing-model/"],["segment","/market-research/market-segmentation/"],["targeting","/marketing-frameworks/stp-marketing-model/"],["positioning","/marketing-frameworks/stp-marketing-model/"],["swot","/marketing-frameworks/swot-analysis/"],["pestle","/marketing-frameworks/pestle-analysis/"],["aida","/marketing-frameworks/aida-model/"],["race","/marketing-frameworks/race-framework/"],["bcg","/marketing-frameworks/bcg-matrix/"],["ansoff","/marketing-frameworks/ansoff-matrix/"],["maslow","/marketing-frameworks/maslows-hierarchy-of-needs-in-marketing/"],["funnel","/marketing-frameworks/marketing-funnel/"],["persona","/market-research/buyer-persona/"],["journey","/market-research/customer-journey/"],["attribution","/marketing-analytics/attribution-modelling/"],["dashboard","/marketing-analytics/marketing-dashboard/"],["cac","/marketing-analytics/customer-acquisition-cost/"],["ltv","/marketing-analytics/customer-lifetime-value/"],["roi","/marketing-analytics/marketing-roi/"],["roas","/marketing-analytics/return-on-advertising-spend/"],["cpa","/ppc/cost-per-acquisition/"],["cpc","/ppc/cost-per-click/"],["mql","/sales-conversion/marketing-qualified-leads/"],["sql","/sales-conversion/sales-qualified-leads/"],["frameworks","/marketing-frameworks/"]];
+let WIKI_MAP = null, WIKI_RX = null;
+function wikiInit(){
+  if (WIKI_MAP) return;
+  WIKI_MAP = new Map();
+  const byTerm = new Map();
+  for (const c of CATEGORIES) for (const t of c.topics){
+    const k = String(t).toLowerCase().replace(/[?!]+$/,"");
+    if (!byTerm.has(k)) byTerm.set(k, []);
+    byTerm.get(k).push(c.slug);
+  }
+  const pick = (slugs) => {
+    for (const p of ["marketing-frameworks","marketing-analytics"]) if (slugs.includes(p)) return p;
+    return slugs[0];
+  };
+  function add(term, catSlug, topicName){
+    const k = String(term).toLowerCase().replace(/[?!]+$/,"").trim();
+    if (k.length < 2 || WIKI_MAP.has(k)) return;
+    if (!k.includes(" ") && !WIKI_SINGLES.has(k)) return;
+    WIKI_MAP.set(k, `/${catSlug}/${slugify(topicName)}/`);
+  }
+  for (const [k, slugs] of byTerm){
+    const cat = pick(slugs);
+    add(k, cat, k);
+    const pm = k.match(/^(.+?)\s*\(.+\)\s*$/);
+    if (pm) add(pm[1].trim(), cat, k);
+    const pm2 = k.match(/\(([^)]+)\)/);
+    if (pm2 && pm2[1].trim().length >= 2) add(pm2[1].trim(), cat, k);
+    const words = k.split(/\s+/);
+    if (words.length >= 3 && WIKI_STRIP.has(words[words.length-1])) add(words.slice(0,-1).join(" "), cat, k);
+  }
+  for (const [term, route] of WIKI_ALIASES) if (!WIKI_MAP.has(term)) WIKI_MAP.set(term, route);
+  const alts = [...WIKI_MAP.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+  WIKI_RX = new RegExp(`(^|[^A-Za-z0-9_])(${alts.join("|")})(s|'s)?(?![A-Za-z0-9_])`, "gi");
+}
+function autoLink(segment){
+  wikiInit();
+  const seen = new Set();
+  let count = 0;
+  return segment.replace(WIKI_RX, (m, pre, core, suff) => {
+    if (count >= 12) return m;
+    const route = WIKI_MAP.get(core.toLowerCase());
+    if (!route || route === currentPath || seen.has(route)) return m;
+    seen.add(route); count++;
+    const text = core + (suff || "");
+    return `${pre}<a href="${LINK}${route}">${text}</a>`;
+  });
+}
+function rich(s){
+  wikiInit();
+  const e = esc(s);
+  return e.split(/(\[[^\]\n]+\]\(#\/[a-z0-9\/\-?=&#;%.+_~:]+\))/g).map((part, i) =>
+    i % 2 === 1
+      ? part.replace(/\[([^\]\n]+)\]\(#\/([a-z0-9\/\-?=&#;%.+_~:]+)\)/, (m,a,p)=>`<a href="${LINK}/${p}">${a}</a>`)
+      : autoLink(part)
+  ).join("");
+}
+/* richHtml: same auto-linking for strings that already contain HTML tags.
+   Text inside existing <a> elements is left alone (no nested links). */
+function richHtml(s){
+  wikiInit();
+  let inA = false;
+  return String(s).split(/(<[^>]+>)/g).map(seg => {
+    if (seg.charAt(0) === "<"){
+      if (/^<a[\s>]/i.test(seg)) inA = true;
+      else if (/^<\/a\s*>/i.test(seg)) inA = false;
+      return seg;
+    }
+    return inA ? esc(seg) : autoLink(esc(seg));
+  }).join("");
+}
+/* paras: section bodies may hold several paragraphs separated by blank lines.
+   Each paragraph renders as its own <p> (with auto-linking). Bodies without
+   blank lines render exactly as before — one <p> — UNLESS the single block is
+   a wall of text (>80 words / 2+ sentences), in which case it is split on
+   sentence boundaries into ~45-65 word paragraphs. Readability rule: one idea
+   per paragraph, ~60 words max, story before principle. Manual blank-line
+   breaks (e.g. STP pilot) are always respected. */
+function splitSentences(text){
+  const prot = [
+    ["e.g.", "e\uE000g\uE000"], ["i.e.", "i\uE000e\uE000"], ["etc.", "etc\uE000"],
+    ["vs.", "vs\uE000"], ["Mr.", "Mr\uE000"], ["Mrs.", "Mrs\uE000"], ["Ms.", "Ms\uE000"],
+    ["Dr.", "Dr\uE000"], ["Prof.", "Prof\uE000"], ["Sr.", "Sr\uE000"], ["Jr.", "Jr\uE000"],
+    ["St.", "St\uE000"], ["No.", "No\uE000"], ["U.S.A.", "U\uE000S\uE000A\uE000"],
+    ["U.S.", "U\uE000S\uE000"], ["U.K.", "U\uE000K\uE000"],
+    ["a.m.", "a\uE000m\uE000"], ["p.m.", "p\uE000m\uE000"],
+    ["approx.", "approx\uE000"], ["dept.", "dept\uE000"], ["Fig.", "Fig\uE000"]
+  ];
+  let t = String(text);
+  for (const [a, b] of prot) t = t.split(a).join(b);
+  const parts = t.split(/(?<=[.!?…]["'”’)\]]?)\s+(?=[A-Z0-9“"'(])/);
+  return parts.map(p => {
+    let s = p;
+    for (const [a, b] of prot) s = s.split(b).join(a);
+    return s.trim();
+  }).filter(Boolean);
+}
+function groupSentences(sentences){
+  const groups = [];
+  let cur = [], wc = 0;
+  const words = (s) => s.split(/\s+/).filter(Boolean).length;
+  for (const sent of sentences){
+    cur.push(sent);
+    wc += words(sent);
+    if (wc >= 40){ groups.push(cur.join(" ")); cur = []; wc = 0; }
+  }
+  if (cur.length){
+    const tailW = words(cur.join(" "));
+    const lastW = groups.length ? words(groups[groups.length - 1]) : 0;
+    if (groups.length && tailW <= 18 && lastW + tailW <= 68) groups[groups.length - 1] += " " + cur.join(" ");
+    else groups.push(cur.join(" "));
+  }
+  return groups;
+}
+function autoParas(chunk, fmt){
+  const text = String(chunk).trim();
+  if (!text) return "";
+  let sentences = splitSentences(text);
+  const totalW = text.split(/\s+/).filter(Boolean).length;
+  if (totalW <= 65 || sentences.length <= 1){
+    // Fallback: one giant sentence — split on strong clause breaks.
+    if (sentences.length <= 1 && totalW > 70){
+      const clauses = text.split(/;\s+| — (?=[A-Z])/).map(s => s.trim()).filter(Boolean);
+      if (clauses.length > 1){
+        const groups = groupSentences(clauses);
+        if (groups.length > 1) return groups.map(g => `<p>${fmt(g)}</p>`).join("");
+      }
+    }
+    if (sentences.length <= 1 || totalW <= 65) return `<p>${fmt(text)}</p>`;
+  }
+  const groups = groupSentences(sentences);
+  if (groups.length <= 1) return `<p>${fmt(text)}</p>`;
+  return groups.map(g => `<p>${fmt(g)}</p>`).join("");
+}
+function paras(s){ return String(s).split(/\n\s*\n/).map(chunk => autoParas(chunk, rich)).join(""); }
+function parasHtml(s){ return String(s).split(/\n\s*\n/).map(chunk => autoParas(chunk, richHtml)).join(""); }
 const POST_DEEP_LINKS = {"topical-authority-playbook":["seo/seo-tools/","SEO tools guide"],"seo-in-age-of-ai-search":["martech-ai/ai-seo-tools/","AI SEO tools guide"],"welcome-sequence-maths":["email-marketing/email-marketing-software/","email marketing software guide"],"deliverability-basics":["email-marketing/email-marketing-software/","email software shortlist"],"dashboards-that-decide":["marketing-analytics/customer-acquisition-cost/","customer acquisition cost guide"],"full-funnel-tracking":["digital-marketing/digital-marketing-tools/","digital marketing tools guide"],"channel-focus":["digital-marketing/digital-marketing-tools/","digital marketing tools guide"],"organic-social-truth":["social-media-marketing/social-media-marketing-tools/","social media marketing tools guide"],"creator-whitelisting":["social-media-marketing/social-media-marketing-tools/","creator and whitelisting tools guide"],"incrementality-explained":["marketing-analytics/customer-acquisition-cost/","customer acquisition cost guide"],"ai-content-workflow":["martech-ai/ai-marketing-tools/","AI marketing tools guide"],"stack-before-ai":["martech-ai/ai-marketing-tools/","AI marketing tools guide"],"search-intent-mismatch":["martech-ai/ai-seo-tools/","AI SEO tools guide"],"strategy-vs-plan":["marketing-strategy/marketing-audit/","marketing audit guide"],"swot-to-decision":["marketing-strategy/marketing-audit/","marketing audit guide"]};
 function byline(kind, when){
   return `<p class="byline">By the <b>Marketers Guide editorial team</b> · ${kind} · ${when} · <a href="${LINK}/about/">how we write and review</a></p>`;
@@ -349,12 +510,12 @@ function renderCollectionGuide(it, col, g){
   <p class="eyebrow">${col.kind}</p><h1>${it.title}</h1>
   ${byline("In-depth industry guide", "Written " + LIBRARY_EDITION + " · " + words + " words")}
   <div class="answer"><b>In brief:</b> ${esc(g.intro[0])}</div>
-  <p>${rich(g.intro[1])}</p>
+  ${paras(g.intro[1])}
   <nav class="toc" aria-label="Table of contents"><b>Contents</b> · ${sections.map(s=>`<a href="#${s.id}">${esc(s.h)}</a>`).join(" · ")} · <a href="#howto">Method</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a> · <a href="#faqs">FAQs</a></nav>
-  ${sections.map(s=>`<section class="block" id="${s.id}"><h2>${esc(s.h)}</h2><p>${rich(s.body)}</p></section>`).join("")}
-  <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps">${g.steps.map(([k,v])=>`<li><b>${esc(k)}.</b> ${esc(v)}</li>`).join("")}</ol></section>
-  <section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3><p>${rich(x.body)}</p>`).join("")}</section>
-  <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn">${g.mistakes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>
+  ${sections.map(s=>`<section class="block" id="${s.id}"><h2>${esc(s.h)}</h2>${paras(s.body)}</section>`).join("")}
+  <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps">${g.steps.map(([k,v])=>`<li><b>${esc(k)}.</b> ${rich(v)}</li>`).join("")}</ol></section>
+  <section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3>${paras(x.body)}`).join("")}</section>
+  <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn">${g.mistakes.map(x=>`<li>${rich(x)}</li>`).join("")}</ul></section>
   ${faqBlock(g.faqs)}
   <section class="block"><h2>Sources</h2><ul class="ticks">${g.sources.map(s=>`<li><a href="${s.url}" rel="noopener nofollow">${esc(s.label)}</a>${s.note?`<br><span class="tiny">${esc(s.note)}</span>`:""}</li>`).join("")}</ul></section>
   <section class="block" id="journal"><h2>Deeper reading from the journal</h2><div class="grid3">${relatedPostsForCollection(it,3).map(blogCard).join("")}</div></section>
@@ -365,9 +526,9 @@ function renderCollectionGuide(it, col, g){
 function renderCaseIndex(){
   setSEO({ title:"Marketing Case Studies — MarketersGuide.org", path:"/case-studies/", description:"Campaign breakdowns: objectives, strategy, execution, results and takeaways.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Case studies",path:"/case-studies/"}]) });
   app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Case studies"}])}<h1>Marketing case studies</h1><p class="lede">Objectives, strategy, execution, results and the lesson worth stealing — in five minutes each.</p>
-  <section class="block"><h2>How to read these</h2><p>Every case follows the same anatomy: the objective it was hired to achieve, the story of what actually happened, the moves that did the work, and the lessons with the context they depend on. Read them backwards from your own problem — start with the objective closest to yours, then steal the mechanism, not the tactic. Spotify Wrapped works because personal data becomes identity content, not because year-in-review posts are magic; the same mechanism powers usage recaps, onboarding teardowns and milestone emails in unglamorous B2B products.</p><p>Check the date and the economics before copying anything. A 2012 launch video bought attention when feeds were empty; the same creative today buys far less. What transfers across eras is the structure underneath: a sharp enemy, a proof asset, a distribution mechanic and a retention loop that banks the spike. Each case below names those four explicitly so you can lift them without the nostalgia — and the journal goes deeper on single questions when you need the surrounding theory.</p></section>
+  <section class="block"><h2>How to read these</h2>${parasHtml(`Every case follows the same anatomy: the objective it was hired to achieve, the story of what actually happened, the moves that did the work, and the lessons with the context they depend on. Read them backwards from your own problem — start with the objective closest to yours, then steal the mechanism, not the tactic. Spotify Wrapped works because personal data becomes identity content, not because year-in-review posts are magic; the same mechanism powers usage recaps, onboarding teardowns and milestone emails in unglamorous B2B products.`)}${parasHtml(`Check the date and the economics before copying anything. A 2012 launch video bought attention when feeds were empty; the same creative today buys far less. What transfers across eras is the structure underneath: a sharp enemy, a proof asset, a distribution mechanic and a retention loop that banks the spike. Each case below names those four explicitly so you can lift them without the nostalgia — and the journal goes deeper on single questions when you need the surrounding theory.`)}</section>
   <div class="grid">${CASE_STUDIES.map(caseCard).join("")}</div>
-  <section class="block"><h2>What the library covers</h2><p>Six campaigns, six different jobs. <a href="${LINK}/spotify-wrapped/">Spotify Wrapped</a> shows how personalisation becomes a scheduled cultural event. <a href="${LINK}/airbnb-belong/">Airbnb's Belong Anywhere</a> shows how narrative plus trust infrastructure creates a category. <a href="${LINK}/dollar-shave-club/">Dollar Shave Club</a> shows how one joke-dense asset plus subscription economics beats incumbents. <a href="${LINK}/hubspot-inbound/">HubSpot's inbound movement</a> shows how teaching the problem sells the solution. <a href="${LINK}/nike-find-greatness/">Nike's Find Your Greatness</a> shows how constraints produce bigger brand ideas. <a href="${LINK}/duolingo-tiktok/">Duolingo on TikTok</a> shows how a native social voice compounds into daily active use. New cases are added when a campaign teaches a mechanism the library does not already cover — suggest one via <a href="${LINK}/contact/">contact</a> if you have numbers, not just admiration.</p></section></div>`;
+  <section class="block"><h2>What the library covers</h2>${parasHtml(`Six campaigns, six different jobs. <a href="${LINK}/spotify-wrapped/">Spotify Wrapped</a> shows how personalisation becomes a scheduled cultural event. <a href="${LINK}/airbnb-belong/">Airbnb's Belong Anywhere</a> shows how narrative plus trust infrastructure creates a category. <a href="${LINK}/dollar-shave-club/">Dollar Shave Club</a> shows how one joke-dense asset plus subscription economics beats incumbents. <a href="${LINK}/hubspot-inbound/">HubSpot's inbound movement</a> shows how teaching the problem sells the solution. <a href="${LINK}/nike-find-greatness/">Nike's Find Your Greatness</a> shows how constraints produce bigger brand ideas. <a href="${LINK}/duolingo-tiktok/">Duolingo on TikTok</a> shows how a native social voice compounds into daily active use. New cases are added when a campaign teaches a mechanism the library does not already cover — suggest one via <a href="${LINK}/contact/">contact</a> if you have numbers, not just admiration.`)}</section></div>`;
 }
 function renderCase(slug){
   const cs = CASE_STUDIES.find(x=>x.slug===slug); if(!cs) return render404();
@@ -375,10 +536,10 @@ function renderCase(slug){
   app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Case studies",href:LINK+"/case-studies/"},{name:cs.company}])}
   <p class="eyebrow">Case study · ${cs.company}</p><h1>${cs.title}</h1>
   ${byline("Case study", "Written " + LIBRARY_EDITION)}
-  <div class="facts"><div><b>Objective</b><span>${cs.objective}</span></div><div><b>Result</b><span>${cs.result}</span></div></div>
-  <section class="block"><h2>Background</h2><p>${cs.story || cs.description}</p></section>
-  <section class="block"><h2>What they actually did</h2><ol class="steps">${(cs.moves || ["Launched to the warmest audience first and learned cheaply.","Scaled the winning variant with paid and partner distribution.","Gave the audience a role so reach compounded."]).map((m,i)=>`<li><b>Move ${i+1}.</b> ${m}</li>`).join("")}</ol></section>
-  <section class="block"><h2>Results &amp; lessons</h2><p><b>Headline result:</b> ${cs.result}.</p><ul class="ticks">${(cs.lessons || ["Distribution is part of the idea.","Participation beats interruption.","Measure the behaviour that pays."]).map(l=>`<li>${l}</li>`).join("")}</ul></section>
+  <div class="facts"><div><b>Objective</b><span>${rich(cs.objective)}</span></div><div><b>Result</b><span>${rich(cs.result)}</span></div></div>
+  <section class="block"><h2>Background</h2>${paras(cs.story || cs.description)}</section>
+  <section class="block"><h2>What they actually did</h2><ol class="steps">${(cs.moves || ["Launched to the warmest audience first and learned cheaply.","Scaled the winning variant with paid and partner distribution.","Gave the audience a role so reach compounded."]).map((m,i)=>`<li><b>Move ${i+1}.</b> ${rich(m)}</li>`).join("")}</ol></section>
+  <section class="block"><h2>Results &amp; lessons</h2><p><b>Headline result:</b> ${rich(cs.result)}.</p><ul class="ticks">${(cs.lessons || ["Distribution is part of the idea.","Participation beats interruption.","Measure the behaviour that pays."]).map(l=>`<li>${rich(l)}</li>`).join("")}</ul></section>
   <section class="block"><h2>More case studies</h2><div class="grid3">${CASE_STUDIES.filter(x=>x.slug!==slug).slice(0,3).map(caseCard).join("")}</div></section></div>`;
 }
 function renderBlogIndex(){
@@ -391,11 +552,11 @@ function renderBlogPost(slug){
   const pillarCat = CATEGORIES.find(c=>c.slug===pillar);
   setSEO({ title:`${b.title} | MarketersGuide.org`, path:`/blog/${b.slug}/`, description:b.excerpt, jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Journal",path:"/blog/"},{name:b.title,path:`/blog/${b.slug}/`}]) });
   app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Journal",href:LINK+"/blog/"},{name:b.tag}])}
-  <p class="eyebrow">${b.tag} · ${b.body ? b.body.join(" ").split(" ").length : 120} words</p><h1>${b.title}</h1><p class="lede">${b.excerpt}</p>
+  <p class="eyebrow">${b.tag} · ${b.body ? b.body.join(" ").split(" ").length : 120} words</p><h1>${b.title}</h1><p class="lede">${rich(b.excerpt)}</p>
   ${byline("Journal article", "Written " + LIBRARY_EDITION)}
   ${pillarCat ? `<div class="answer"><b>Part of:</b> <a href="${LINK}/${pillarCat.slug}/">${pillarCat.title}</a> — start with the pillar hub, then use this article as the supporting angle. <a href="${LINK}/${pillarCat.slug}/">Read the ${pillarCat.title.toLowerCase()} guides →</a>${POST_DEEP_LINKS[b.slug] ? ` Also see the <a href="${LINK}/${POST_DEEP_LINKS[b.slug][0]}">${POST_DEEP_LINKS[b.slug][1]}</a>.` : ""}</div>` : ""}
-  ${(b.body || []).map((p,i)=>`<section class="block"><p>${rich(p)}</p></section>`).join("")}
-  ${b.takeaway ? `<div class="answer"><b>Takeaway:</b> ${esc(b.takeaway)}</div>` : ""}
+  ${(b.body || []).map((p,i)=>`<section class="block">${paras(p)}</section>`).join("")}
+  ${b.takeaway ? `<div class="answer"><b>Takeaway:</b> ${rich(b.takeaway)}</div>` : ""}
   <section class="block"><h2>More ${b.tag.toLowerCase()} reading</h2><div class="grid3">${relatedPostsFor(pillar,3).filter(x=>x.slug!==b.slug).slice(0,3).map(blogCard).join("")}</div></section>
   <section class="block"><h2>Related reading</h2><div class="chips">${CATEGORIES.slice(0,4).map(c=>`<a class="chiplink" href="${LINK}/${c.slug}/">${c.title}</a>`).join("")}</div></section>${libraryCta()}</div>`;
 }
@@ -430,11 +591,12 @@ function renderSearch(q, filter){
 function renderSitemap(){
   setSEO({ title:"Sitemap — MarketersGuide.org", path:"/sitemap/", description:"Every discipline, guide, industry playbook, case study and article on MarketersGuide.org.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Sitemap",path:"/sitemap/"}]) });
   app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Sitemap"}])}<h1>Sitemap</h1><p class="lede">${CATEGORIES.reduce((a,c)=>a+c.topics.length,0)} guides across 15 disciplines. This page doubles as the human sitemap; crawlers use the same structure.</p>
-  <section class="block"><h2>How this content is made</h2><p>Flagship guides are written by the Marketers Guide editorial team with cited sources. Reference pages follow documented templates with worked examples; community pages are labelled as such. No per-page publish dates are shown because none predate this library edition (${LIBRARY_EDITION}) — provenance is stated on each page instead of implied.</p></section>
-  ${CATEGORIES.map(c=>`<section class="block"><h2><a href="${LINK}/${c.slug}/">${c.num} · ${c.title}</a></h2><div class="chips">${c.topics.map(t=>topicLink(c,t)).join("")}</div></section>`).join("")}
-  <section class="block"><h2>Industries</h2><div class="chips">${INDUSTRIES.map(i=>`<a class="chiplink" href="${LINK}/${i.slug}/">${i.title}</a>`).join("")}</div></section>
-  <section class="block"><h2>Business types &amp; careers</h2><div class="chips">${[...BUSINESS_TYPES,...CAREERS].map(i=>`<a class="chiplink" href="${LINK}/${i.slug}/">${i.title}</a>`).join("")}</div></section>
-  <section class="block"><h2>Case studies &amp; journal</h2><div class="chips">${[...CASE_STUDIES.map(c=>`<a class="chiplink" href="${LINK}/${c.slug}/">${c.title}</a>`),...BLOG_POSTS.map(b=>`<a class="chiplink" href="${LINK}/blog/${b.slug}/">${b.title}</a>`)].join("")}</div></section></div>`;
+  <div class="toc"><b>What each page is for.</b> Every link carries its target keyword and funnel intent <span class="tiny">(informational: learn how it works · commercial: compare options · transactional: use a tool, template or audit · navigational: hub pages that route you onward)</span> — hover any link to see the job the searcher is trying to do.</div>
+  <section class="block"><h2>How this content is made</h2>${paras(`Flagship guides are written by the Marketers Guide editorial team with cited sources. Reference pages follow documented templates with worked examples; community pages are labelled as such. No per-page publish dates are shown because none predate this library edition (${LIBRARY_EDITION}) — provenance is stated on each page instead of implied.`)}</section>
+  ${CATEGORIES.map(c=>`<section class="block"><h2><a href="${LINK}/${c.slug}/" title="${smTip(c.title.toLowerCase(), "navigational")}" data-intent="navigational">${c.num} · ${c.title}</a></h2><div class="chips">${c.topics.map(t=>smGuideLink(c,t)).join("")}</div></section>`).join("")}
+  <section class="block"><h2>Industries <span class="tiny">playbooks · commercial</span></h2><div class="chips">${INDUSTRIES.map(i=>smLink(LINK+"/"+i.slug+"/", i.title, (i.title||"").toLowerCase(), "commercial")).join("")}</div></section>
+  <section class="block"><h2>Business types &amp; careers <span class="tiny">playbooks · commercial</span></h2><div class="chips">${[...BUSINESS_TYPES,...CAREERS].map(i=>smLink(LINK+"/"+i.slug+"/", i.title, (i.title||"").toLowerCase(), "commercial")).join("")}</div></section>
+  <section class="block"><h2>Case studies &amp; journal <span class="tiny">proof &amp; support · informational</span></h2><div class="chips">${[...CASE_STUDIES.map(c=>smLink(LINK+"/"+c.slug+"/", c.title, (c.title+" case study").toLowerCase(), "informational")),...BLOG_POSTS.map(b=>smLink(LINK+"/blog/"+b.slug+"/", b.title, b.title.toLowerCase(), "informational"))].join("")}</div></section></div>`;
 }
 function renderResources(){
   setSEO({ title:"Templates & Resources — MarketersGuide.org", path:"/resources/", description:"Practical marketing templates: briefs, calendars, audits and calculators.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Resources",path:"/resources/"}]) });
@@ -493,10 +655,10 @@ Brand/content __% (compounding; judge on 6–12 month windows)
 Testing reserve 5–10% (new loops only; pre-agreed kill criteria)
 Reallocation review date:`]];
   app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Resources"}])}<h1>Templates &amp; resources</h1><p class="lede">Copy any template into your docs and use it today. Each prints cleanly.</p>
-  <section class="block"><h2>How to use these</h2><p>Press Copy text, paste into your own docs, and replace every bracketed placeholder before sharing — a template with blanks still in it signals that nobody owns it. Assign one owner and one review date on the day you adopt it; templates without owners rot within a quarter as channels, prices and team members change. Print or save to PDF for workshops where screens distract, and keep the digital copy as the version of record so improvements accumulate instead of scattering across decks.</p></section>
+  <section class="block"><h2>How to use these</h2>${parasHtml(`Press Copy text, paste into your own docs, and replace every bracketed placeholder before sharing — a template with blanks still in it signals that nobody owns it. Assign one owner and one review date on the day you adopt it; templates without owners rot within a quarter as channels, prices and team members change. Print or save to PDF for workshops where screens distract, and keep the digital copy as the version of record so improvements accumulate instead of scattering across decks.`)}</section>
   <section class="block"><h2>Which template when</h2><ul class="ticks"><li><b>Marketing plan</b> — yearly or quarterly direction: objectives, audience, positioning, channels, budget and metrics on one sheet. Pair with the <a href="${LINK}/marketing-strategy/marketing-plan/">marketing plan guide</a> when choices need defending.</li><li><b>Content calendar</b> — monthly execution: topics, owners, channels and repurposing slots. Pair with the <a href="${LINK}/content-marketing/content-planning/">content planning guide</a> so priorities turn into production-ready specifications.</li><li><b>SEO audit</b> — quarterly health check in priority order: indexation, crawl, speed, intent mapping and authority. Pair with the <a href="${LINK}/seo/seo-audit/">SEO audit guide</a>; fix the top three findings before re-auditing.</li><li><b>Campaign brief</b> — before any significant spend: audience, insight, single message, proof, CTA, budget and kill criteria. Pair with the <a href="${LINK}/advertising/advertising-campaigns/">advertising campaigns guide</a>; vague briefs are the root cause behind most media blame.</li><li><b>Buyer persona worksheet</b> — before messaging work: jobs, pains, gains, objections and scroll-stopping angles. Pair with the <a href="${LINK}/market-research/buyer-persona/">buyer persona guide</a>; retire personas that never change a brief.</li><li><b>Budget allocator</b> — annual or quarterly planning: acquisition versus retention versus brand with guardrails and a testing reserve. Pair with the <a href="${LINK}/marketing-strategy/marketing-budget/">marketing budget guide</a> and reallocate the moment evidence arrives.</li></ul></section>
   <div class="grid">${items.map(([t,d,tpl],i)=>`<div class="card"><span class="card-num">T0${i+1}</span><h3>${t}</h3><p>${d}</p><div style="display:flex;gap:8px"><button class="btn" data-copy="${i}">Copy text</button><button class="btn ghost" onclick="window.print()">Print / PDF</button></div></div>`).join("")}</div>
-  <section class="block"><h2>Template questions, answered</h2><p><b>Do I need all six?</b> No — adopt the one that serves this quarter's constraint, then add the next when the first runs on routine. A team that runs one template weekly beats a team that downloads six and runs none.</p><p><b>How often should each be revisited?</b> Plans and budgets quarterly, the SEO audit monthly on your top templates, briefs per campaign, personas yearly or when win rates slip. Put the next review date on the document itself or it will not happen.</p><p><b>Can I share these with clients or students?</b> Yes — they are made to be used. Keep the attribution line when you republish adapted versions, and prefer linking here over copying the whole library; the guides around each template explain the reasoning the template compresses.</p></section>${libraryCta()}</div>`;
+  <section class="block"><h2>Template questions, answered</h2>${parasHtml(`<b>Do I need all six?</b> No — adopt the one that serves this quarter's constraint, then add the next when the first runs on routine. A team that runs one template weekly beats a team that downloads six and runs none.`)}${parasHtml(`<b>How often should each be revisited?</b> Plans and budgets quarterly, the SEO audit monthly on your top templates, briefs per campaign, personas yearly or when win rates slip. Put the next review date on the document itself or it will not happen.`)}${parasHtml(`<b>Can I share these with clients or students?</b> Yes — they are made to be used. Keep the attribution line when you republish adapted versions, and prefer linking here over copying the whole library; the guides around each template explain the reasoning the template compresses.`)}</section>${libraryCta()}</div>`;
   if (!isBrowser) return;
   app.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click", async ()=>{
     const txt = items[+b.dataset.copy][2];
@@ -538,27 +700,27 @@ function renderAbout(){
   <p class="eyebrow">Start here</p><h1>What is MarketersGuide.org?</h1>
   <p class="lede">A structured reference library for marketing — 277 guides across 15 disciplines, plus industry playbooks, templates and case studies. Look up what you need, in the order you need it.</p>
   ${byline("Editorial standard", "Effective " + LIBRARY_EDITION)}
-  <section class="block"><h2>The problem with learning marketing</h2><p>Marketing knowledge is scattered: a blog post here, a guru thread there, a 40-minute video that never states its assumptions. You drown in tips with no order — tactics before foundations, frameworks with no worked examples, advice with no stated limits. This library is built the other way: foundations first, one job per page, every claim checkable. If you only remember one rule for using this site, it is this: <b>start from your decision, not from the homepage.</b></p></section>
+  <section class="block"><h2>The problem with learning marketing</h2>${parasHtml(`Marketing knowledge is scattered: a blog post here, a guru thread there, a 40-minute video that never states its assumptions. You drown in tips with no order — tactics before foundations, frameworks with no worked examples, advice with no stated limits. This library is built the other way: foundations first, one job per page, every claim checkable. If you only remember one rule for using this site, it is this: <b>start from your decision, not from the homepage.</b>`)}</section>
   <section class="block"><h2>Pick your path</h2><ol class="steps"><li><b>Learn a discipline.</b> New to an area? Start at its discipline page — e.g. <a href="${LINK}/seo/">SEO</a>, <a href="${LINK}/email-marketing/">email marketing</a>, <a href="${LINK}/marketing-strategy/">strategy</a> — and read its guides in order. Foundations first, advanced pages later.</li><li><b>Solve one job.</b> Have a decision to make? Search the library for the exact task — <a href="${LINK}/seo/keyword-research/">keyword research</a>, <a href="${LINK}/email-marketing/email-marketing/">email marketing</a>, <a href="${LINK}/ppc/google-search-ads/">Google Search ads</a> — and follow the method, worked example and mistakes list.</li><li><b>Copy a playbook.</b> Work in a specific industry? The <a href="${LINK}/saas-marketing/">25 industry and business playbooks</a> translate the general guides to your context — SaaS, real estate, healthcare, small business and more.</li></ol></section>
   <section class="block"><h2>How the library is organised</h2><ul class="ticks"><li><b>15 disciplines</b> — from <a href="${LINK}/marketing-fundamentals/">fundamentals</a> and <a href="${LINK}/market-research/">research</a> to <a href="${LINK}/martech-ai/">martech &amp; AI</a>. Each discipline page lists its guides in learning order.</li><li><b>277 guides</b> — one page, one job. Every guide follows the same shape: definition, method, worked example with numbers, common mistakes, FAQs, cited sources.</li><li><b>25 playbooks</b> — industry, business-type and career guides that apply the library to a real context.</li><li><b>Journal &amp; case studies</b> — the <a href="${LINK}/blog/">journal</a> goes deeper on single questions; <a href="${LINK}/case-studies/">case studies</a> show what worked, with numbers.</li><li><b>Templates</b> — <a href="${LINK}/resources/">copy-paste resources</a>: briefs, calendars, audits and calculators.</li></ul></section>
   <section class="block"><h2>Who it is for</h2><ul class="ticks"><li><b>Founders doing their own marketing</b> — follow path 2: one job at a time, no theory detours.</li><li><b>Marketers levelling up</b> — follow path 1 in your weakest discipline, then path 3 for your industry.</li><li><b>Students</b> — read <a href="${LINK}/marketing-fundamentals/">fundamentals</a> and <a href="${LINK}/marketing-frameworks/">frameworks</a> end to end; cite the primary sources, not us.</li></ul></section>
   <section class="block"><h2>How a guide is built</h2><ol class="steps"><li><b>Define the job.</b> One intent per page, checked against what searchers actually ask.</li><li><b>Write to the procedure.</b> Definition, method, worked example with numbers, mistakes, FAQs — no filler sections.</li><li><b>Show the evidence.</b> Peer-reviewed papers first, then industry studies, then official docs — each with a plain-English note on what it means for you.</li><li><b>State the limits.</b> Every guide says where it does not apply. Frameworks chained, not worshipped.</li></ol></section>
-  <section class="block"><h2>Money and measurement topics</h2><p>CAC, ROI, ROAS and attribution pages show formulas with numerators, windows and baseline warnings. They recommend triangulation (last-click for direction, cohorts for pattern, incrementality for causality) and never present a single metric as truth. No affiliate placements: tool pages score by job and total cost, and say what to skip.</p></section>
+  <section class="block"><h2>Money and measurement topics</h2>${parasHtml(`CAC, ROI, ROAS and attribution pages show formulas with numerators, windows and baseline warnings. They recommend triangulation (last-click for direction, cohorts for pattern, incrementality for causality) and never present a single metric as truth. No affiliate placements: tool pages score by job and total cost, and say what to skip.`)}</section>
   <section class="block"><h2>What this site is not</h2><ul class="ticks"><li>No news cycle and no hot takes — pages are reference editions, reviewed, not rushed.</li><li>No guru advice without evidence — claims link to sources you can inspect.</li><li>No pay-to-rank tool lists — no affiliate placements anywhere.</li></ul></section>
-  <section class="block"><h2>Recent corrections</h2><p>Corrections are published here, not silently absorbed. December 2026: fixed the churn-adjusted payback maths in the <a href="${LINK}/marketing-analytics/customer-acquisition-cost/">customer acquisition cost guide</a> — with 5% monthly churn, a $150 CAC at $50 monthly profit pays back in about 3.2 months, not past five as previously stated; the full month-by-month walk is now shown so readers can check it. Replaced generic homepage source links with specific cited pages plus plain-English notes on every money-topic guide (acquisition cost, lifetime value, ROI, ROAS, attribution, CPA, budget, conversion tracking). Rewrote several hundred template-generated sentences where topic names had been substituted into fixed grammar. Each fix sits inside the affected page's December 2026 review.</p></section>
-  <section class="block"><h2>Dates, corrections and contact</h2><p>The library was written in ${LIBRARY_EDITION}. There are no invented per-page publish dates; substantively refreshed pages carry the review month in the byline. Found an error — a broken link, an outdated platform limit, a number that no longer holds? Send the page URL and the exact sentence to <a href="${LINK}/contact/">contact</a>; consequential errors are checked against primary documentation and the fix is recorded in the byline. You may quote short passages with attribution and a link; do not republish full guides.</p></section></div>`;
+  <section class="block"><h2>Recent corrections</h2>${parasHtml(`Corrections are published here, not silently absorbed. December 2026: fixed the churn-adjusted payback maths in the <a href="${LINK}/marketing-analytics/customer-acquisition-cost/">customer acquisition cost guide</a> — with 5% monthly churn, a $150 CAC at $50 monthly profit pays back in about 3.2 months, not past five as previously stated; the full month-by-month walk is now shown so readers can check it. Replaced generic homepage source links with specific cited pages plus plain-English notes on every money-topic guide (acquisition cost, lifetime value, ROI, ROAS, attribution, CPA, budget, conversion tracking). Rewrote several hundred template-generated sentences where topic names had been substituted into fixed grammar. Each fix sits inside the affected page's December 2026 review.`)}</section>
+  <section class="block"><h2>Dates, corrections and contact</h2>${parasHtml(`The library was written in ${LIBRARY_EDITION}. There are no invented per-page publish dates; substantively refreshed pages carry the review month in the byline. Found an error — a broken link, an outdated platform limit, a number that no longer holds? Send the page URL and the exact sentence to <a href="${LINK}/contact/">contact</a>; consequential errors are checked against primary documentation and the fix is recorded in the byline. You may quote short passages with attribution and a link; do not republish full guides.`)}</section></div>`;
 }
 function renderContact(){
   setSEO({ title:"Contact — MarketersGuide.org", path:"/contact/", description:"How to report an error, suggest a topic, or cite MarketersGuide.org.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Contact",path:"/contact/"}]) });
   app.innerHTML = `<div class="wrap narrow">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Contact"}])}
   <p class="eyebrow">Contact</p><h1>Contact</h1>
   <p class="lede">Corrections first, suggestions welcome. No pitches, no link schemes.</p>
-  <section class="block"><h2>Email</h2><p>For anything below: <a href="mailto:info@marketersguide.org">info@marketersguide.org</a>. Include the page URL and the exact sentence for corrections; reports with a primary source get priority.</p></section>
-  <section class="block"><h2>Report an error</h2><p>Found something wrong — a broken link, an outdated platform limit, a number that no longer holds? Send the page URL, the exact sentence, and (if you have it) the current source. Consequential errors are reviewed against primary documentation and the fix is recorded in the page byline. See <a href="${LINK}/about/">how this library is written</a> for the editorial standard corrections are judged against.</p></section>
-  <section class="block"><h2>Suggest a topic</h2><p>Topic suggestions must name the searcher: who is asking, what decision the answer changes, and why the existing guides do not cover it. Suggestions that describe a real, unanswered question go into the topic backlog; the rest do not.</p></section>
-  <section class="block"><h2>Cite this library</h2><p>You may quote short passages with attribution and a link to the page. Do not republish full guides. Flagship guides carry cited sources — prefer the primary source when it settles the claim.</p></section>
-  <section class="block"><h2>Before you write</h2><p>Check the <a href="${LINK}/sitemap/">sitemap</a> or search first — suggested topics are often covered under a different name. Error reports need three things: the page URL, the exact sentence, and the current primary source if you have it. Topic suggestions need two: who is asking, and what decision the answer would change. Reports with sources and suggestions with named searchers go first; everything else joins the queue. No pitches, no guest posts, no link exchanges — those are deleted unread.</p></section>
-  <section class="block"><h2>Contact questions, answered</h2><p><b>Will my correction be fixed?</b> Consequential errors — broken links, outdated platform limits, numbers that no longer hold — are checked against primary documentation and the fix is recorded in the page byline. Matters of emphasis or opinion are read but rarely change reference pages.</p><p><b>Can I republish your guides?</b> Short passages with attribution and a link, yes. Full guides, no — link to the living page instead so your readers always see the corrected edition.</p><p><b>Do you accept guest posts or paid links?</b> No. The library has no affiliate placements and no paid entries; offers of either end the conversation.</p></section></div>`;
+  <section class="block"><h2>Email</h2>${parasHtml(`For anything below: <a href="mailto:info@marketersguide.org">info@marketersguide.org</a>. Include the page URL and the exact sentence for corrections; reports with a primary source get priority.`)}</section>
+  <section class="block"><h2>Report an error</h2>${parasHtml(`Found something wrong — a broken link, an outdated platform limit, a number that no longer holds? Send the page URL, the exact sentence, and (if you have it) the current source. Consequential errors are reviewed against primary documentation and the fix is recorded in the page byline. See <a href="${LINK}/about/">how this library is written</a> for the editorial standard corrections are judged against.`)}</section>
+  <section class="block"><h2>Suggest a topic</h2>${parasHtml(`Topic suggestions must name the searcher: who is asking, what decision the answer changes, and why the existing guides do not cover it. Suggestions that describe a real, unanswered question go into the topic backlog; the rest do not.`)}</section>
+  <section class="block"><h2>Cite this library</h2>${parasHtml(`You may quote short passages with attribution and a link to the page. Do not republish full guides. Flagship guides carry cited sources — prefer the primary source when it settles the claim.`)}</section>
+  <section class="block"><h2>Before you write</h2>${parasHtml(`Check the <a href="${LINK}/sitemap/">sitemap</a> or search first — suggested topics are often covered under a different name. Error reports need three things: the page URL, the exact sentence, and the current primary source if you have it. Topic suggestions need two: who is asking, and what decision the answer would change. Reports with sources and suggestions with named searchers go first; everything else joins the queue. No pitches, no guest posts, no link exchanges — those are deleted unread.`)}</section>
+  <section class="block"><h2>Contact questions, answered</h2>${parasHtml(`<b>Will my correction be fixed?</b> Consequential errors — broken links, outdated platform limits, numbers that no longer hold — are checked against primary documentation and the fix is recorded in the page byline. Matters of emphasis or opinion are read but rarely change reference pages.`)}${parasHtml(`<b>Can I republish your guides?</b> Short passages with attribution and a link, yes. Full guides, no — link to the living page instead so your readers always see the corrected edition.`)}${parasHtml(`<b>Do you accept guest posts or paid links?</b> No. The library has no affiliate placements and no paid entries; offers of either end the conversation.`)}</section></div>`;
 }
 function render404(){
   setSEO({ title:"Page not found — MarketersGuide.org", path:"/404/", description:"The page you requested does not exist. Search the library or browse the sitemap.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Not found",path:"/404/"}]) });
