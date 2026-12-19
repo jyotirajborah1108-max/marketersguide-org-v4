@@ -121,6 +121,63 @@ html[data-theme="dark"] img{filter:brightness(.93)}
 html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:var(--line)}
 @media(max-width:1024px){#themeToggle{margin-left:auto}#navToggle{margin-left:8px}}
 /* night-mode:end */
+/* tool-pages:start */
+.tool-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin:20px 0}
+.tool-layout>*{min-width:0}
+.tool-preview{position:sticky;top:84px}
+.tool-doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;font-size:14.5px}
+.tool-doc h3{margin:.1em 0 .8em;font-size:18px}
+.tool-doc h4{margin:1.1em 0 .4em;font-size:15px}
+.tool-doc p{margin:0 0 .8em;text-align:left}
+.tool-doc .dlabel{display:block;font-family:Verdana,system-ui,sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-bottom:2px}
+.tool-doc .dval{white-space:pre-line}
+.tool-doc .dval em{color:var(--muted)}
+.tool-doc table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tool-doc th,.tool-doc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tool-doc th{font-family:Verdana,system-ui,sans-serif;font-size:12px;background:#f3efe6}
+.tool-doc tr.tot td{font-weight:700}
+.tool-table-wrap{overflow-x:auto}
+.tool-doc .chk{padding:5px 0 5px 26px;position:relative}
+.tool-doc .chk::before{position:absolute;left:2px;top:5px;font-weight:700;color:var(--accent2)}
+.tool-doc .chk.done::before{content:"✓"}
+.tool-doc .chk.todo::before{content:"☐";color:var(--muted)}
+.tool-doc .chk span{color:var(--muted);font-size:13px;display:block}
+.tool-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.tool-progress{flex:1;min-width:160px;height:10px;background:#ece7da;border-radius:999px;overflow:hidden}
+.tool-progress>div{height:100%;width:0;background:var(--accent2);border-radius:999px;transition:width .25s}
+.tool-progress-label{font-family:Verdana,system-ui,sans-serif;font-size:13px;color:var(--muted);white-space:nowrap}
+.tool-form fieldset{border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:6px 14px 12px;background:var(--card)}
+.tool-form legend{font-family:Verdana,system-ui,sans-serif;font-weight:700;font-size:14px;padding:0 6px}
+.tool-form .hint{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.tool-form label.check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.tool-form label.check input{width:auto;margin-top:3px;flex:none}
+.tool-form label.check small{display:block;color:var(--muted);font-size:12.5px}
+.tool-form .range-row{display:flex;gap:10px;align-items:center;margin-top:4px}
+.tool-form .range-row input[type=range]{flex:1}
+.tool-form .range-row input[type=number]{width:86px;flex:none}
+.tool-form .bucket-amt{font-weight:700;color:var(--accent2);font-family:Verdana,system-ui,sans-serif;font-size:13px}
+.tool-warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.tool-warn b{display:block;margin-bottom:4px}
+html[data-theme="dark"] .tool-warn{background:#2a1c0e;border-color:#7c4a12;color:#fcd9a8}
+html[data-theme="dark"] .tool-doc th{background:#1f2942}
+html[data-theme="dark"] .tool-progress{background:#1f2942}
+html[data-theme="dark"] .tool-form fieldset{background:var(--card)}
+@media(max-width:900px){.tool-layout{grid-template-columns:1fr}.tool-preview{position:static}}
+@media print{
+ .topbar,footer,.tool-no-print,.nl,#themeToggle{display:none!important}
+ body{background:#fff}
+ .wrap{max-width:none;padding:0}
+ .tool-layout{display:block;margin:0}
+ .tool-preview{position:static}
+ .tool-doc{border:0;padding:0;font-size:13px}
+ .tool-doc th{background:#fff!important}
+}
+.pick-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.pick-card h3{margin:.2em 0 .3em}
+.pick-best{font-family:Verdana,system-ui,sans-serif;font-size:13px;font-weight:700;color:var(--accent2)}
+.pick-meta{font-size:12.5px;color:var(--muted);font-family:Verdana,system-ui,sans-serif}
+a.btn{text-decoration:none;display:inline-block}
+/* tool-pages:end */
 </style>
 
 <header class="topbar"><div class="topbar-in">
@@ -159,6 +216,7 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
   <p>This guide covers audience mapping, course-led SEO, conversion <a href="/market-research/customer-journey/">journeys</a> from enquiry to enrolment, and retention marketing that turns students into recruiters.</p>
   <nav class="toc" aria-label="Table of contents"><b>Contents</b> · <a href="#sec-map-the-buying-committee">Map the buying committee</a> · <a href="#sec-course-pages-that-answer">Course pages that answer before they ask</a> · <a href="#sec-from-enquiry-to-enrolmen">From enquiry to enrolment as a funnel</a> · <a href="#sec-retention-and-alumni-as-">Retention and alumni as recruiters</a> · <a href="#howto">Method</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a> · <a href="#faqs">FAQs</a></nav>
   <section class="block" id="sec-map-the-buying-committee"><h2>Map the buying committee</h2><p>A 16-year-old, their mother and an employer funding a professional course need different proof. Build one <a href="/market-research/buyer-persona/">persona</a> per decision-maker with their top three anxieties and the evidence that settles each: destinations data for parents, timetable honesty for students, <a href="/marketing-analytics/marketing-roi/">ROI</a> and accreditation for employers. Every page and email should know which member it is persuading.</p></section><section class="block" id="sec-course-pages-that-answer"><h2>Course pages that answer before they ask</h2><p>Most course pages describe; winners reassure. Structure each around outcomes (where graduates go, with numbers), experience (a week in the life, workload truth), entry clarity (grades, alternatives, preparation), costs and support, then FAQs lifted from real applicant emails. Add video from current students, not scripts from marketing. Conversion rises because objections die before the form.</p></section><section class="block" id="sec-from-enquiry-to-enrolmen"><h2>From enquiry to enrolment as a funnel</h2><p>Treat open days as <a href="/marketing-frameworks/marketing-funnel/">funnel</a> stages: subject tasters, campus experience, application support and clearing or late-decision tracks each get their own nurture. Score enquiries by intent signals (course guide download plus event attendance beats a single page view), call high-intent within one working day, and run parent-specific sequences in parallel.</p><p>Report cost per enrolled student by channel, not <a href="/ppc/cost-per-click/">cost per click</a>, and reallocate to the channels that survive that maths.</p></section><section class="block" id="sec-retention-and-alumni-as-"><h2>Retention and alumni as recruiters</h2><p>Recruitment pays twice when students stay and recruit: run first-term experience sprints (week-one belonging, study skills, early wins), trigger outreach on absence and grade dips, and publish honest retention and destination data. Turn graduates into proof with alumni stories, referral rewards and employer partnerships that feed back into recruitment.</p><p>A retained student is cheaper than a recruited one — and a vocal alumnus recruits better than any advert.</p></section>
+
   <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps"><li><b>Name the committees.</b> <a href="/market-research/buyer-persona/">Personas</a> for student, parent and funder with anxieties and proof for each.</li><li><b>Rebuild top course pages.</b> Outcomes, experience, entry, costs, FAQs and student video — objections answered before the form.</li><li><b>Productise open days.</b> Taster, experience and decision tracks with booking, reminders and follow-up sequences.</li><li><b>Run parent messaging.</b> Parallel emails addressing cost, safety, outcomes and support in parent language.</li><li><b>Manage to enrolment.</b> Lead scoring, one-day call SLA, weekly cost-per-enrolled reporting by channel.</li></ol></section>
   <section class="block" id="examples"><h2>Worked examples</h2><h3>College lifts applications with taster content</h3><p>A further-education college replaced generic prospectus PDFs with subject taster videos and student week-in-the-life diaries. Event bookings rose 60 percent and no-shows fell because attendees arrived with realistic expectations.</p><h3>Training provider wins employer cohorts</h3><p>A professional training provider built employer <a href="/marketing-analytics/marketing-roi/">ROI</a> pages with cohort pass rates and scheduling flexibility, plus a one-page business case download. Corporate bookings overtook individual enrolments within a year.</p><h3>Summer school feeds September</h3><p>A college packaged subject tasters as a paid summer school with guaranteed interview for full courses. Conversion to September enrolment beat cold recruitment threefold, and attendees arrived already committed.</p></section>
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn"><li>Prospectus-first marketing with no outcome proof.</li><li>One message for students and parents.</li><li>Judging recruitment on leads instead of enrolled students.</li></ul></section>
@@ -176,7 +234,7 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
 <div><h3 class="footh">Library</h3><a href="/case-studies/">Case Studies</a><a href="/blog/">Journal</a><a href="/resources/">Templates &amp; Resources</a><a href="/sitemap/">Sitemap</a><a href="/about/">How we write</a><a href="/contact/">Contact</a></div>
 </div><div class="foot-base">© <span id="year">2026</span> MarketersGuide.org — Understand Marketing. Master the Discipline. · <a href="/sitemap/" style="display:inline">Sitemap</a></div></footer>
 
-<script type="module" src="/src/app.js?v=04baccbb2cb5"></script>
+<script type="module" src="/src/app.js?v=1497a54eab"></script>
 
 </body>
 </html>

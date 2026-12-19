@@ -121,6 +121,63 @@ html[data-theme="dark"] img{filter:brightness(.93)}
 html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:var(--line)}
 @media(max-width:1024px){#themeToggle{margin-left:auto}#navToggle{margin-left:8px}}
 /* night-mode:end */
+/* tool-pages:start */
+.tool-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin:20px 0}
+.tool-layout>*{min-width:0}
+.tool-preview{position:sticky;top:84px}
+.tool-doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;font-size:14.5px}
+.tool-doc h3{margin:.1em 0 .8em;font-size:18px}
+.tool-doc h4{margin:1.1em 0 .4em;font-size:15px}
+.tool-doc p{margin:0 0 .8em;text-align:left}
+.tool-doc .dlabel{display:block;font-family:Verdana,system-ui,sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-bottom:2px}
+.tool-doc .dval{white-space:pre-line}
+.tool-doc .dval em{color:var(--muted)}
+.tool-doc table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tool-doc th,.tool-doc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tool-doc th{font-family:Verdana,system-ui,sans-serif;font-size:12px;background:#f3efe6}
+.tool-doc tr.tot td{font-weight:700}
+.tool-table-wrap{overflow-x:auto}
+.tool-doc .chk{padding:5px 0 5px 26px;position:relative}
+.tool-doc .chk::before{position:absolute;left:2px;top:5px;font-weight:700;color:var(--accent2)}
+.tool-doc .chk.done::before{content:"✓"}
+.tool-doc .chk.todo::before{content:"☐";color:var(--muted)}
+.tool-doc .chk span{color:var(--muted);font-size:13px;display:block}
+.tool-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.tool-progress{flex:1;min-width:160px;height:10px;background:#ece7da;border-radius:999px;overflow:hidden}
+.tool-progress>div{height:100%;width:0;background:var(--accent2);border-radius:999px;transition:width .25s}
+.tool-progress-label{font-family:Verdana,system-ui,sans-serif;font-size:13px;color:var(--muted);white-space:nowrap}
+.tool-form fieldset{border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:6px 14px 12px;background:var(--card)}
+.tool-form legend{font-family:Verdana,system-ui,sans-serif;font-weight:700;font-size:14px;padding:0 6px}
+.tool-form .hint{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.tool-form label.check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.tool-form label.check input{width:auto;margin-top:3px;flex:none}
+.tool-form label.check small{display:block;color:var(--muted);font-size:12.5px}
+.tool-form .range-row{display:flex;gap:10px;align-items:center;margin-top:4px}
+.tool-form .range-row input[type=range]{flex:1}
+.tool-form .range-row input[type=number]{width:86px;flex:none}
+.tool-form .bucket-amt{font-weight:700;color:var(--accent2);font-family:Verdana,system-ui,sans-serif;font-size:13px}
+.tool-warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.tool-warn b{display:block;margin-bottom:4px}
+html[data-theme="dark"] .tool-warn{background:#2a1c0e;border-color:#7c4a12;color:#fcd9a8}
+html[data-theme="dark"] .tool-doc th{background:#1f2942}
+html[data-theme="dark"] .tool-progress{background:#1f2942}
+html[data-theme="dark"] .tool-form fieldset{background:var(--card)}
+@media(max-width:900px){.tool-layout{grid-template-columns:1fr}.tool-preview{position:static}}
+@media print{
+ .topbar,footer,.tool-no-print,.nl,#themeToggle{display:none!important}
+ body{background:#fff}
+ .wrap{max-width:none;padding:0}
+ .tool-layout{display:block;margin:0}
+ .tool-preview{position:static}
+ .tool-doc{border:0;padding:0;font-size:13px}
+ .tool-doc th{background:#fff!important}
+}
+.pick-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.pick-card h3{margin:.2em 0 .3em}
+.pick-best{font-family:Verdana,system-ui,sans-serif;font-size:13px;font-weight:700;color:var(--accent2)}
+.pick-meta{font-size:12.5px;color:var(--muted);font-family:Verdana,system-ui,sans-serif}
+a.btn{text-decoration:none;display:inline-block}
+/* tool-pages:end */
 </style>
 
 <header class="topbar"><div class="topbar-in">
@@ -158,12 +215,12 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
   <p class="byline">By the <b>Marketers Guide editorial team</b> · Editorial standard · Effective November 2026 · <a href="/about/">how we write and review</a></p>
   <section class="block"><h2>The problem with learning marketing</h2><p>Marketing knowledge is scattered: a blog post here, a guru thread there, a 40-minute video that never states its assumptions. You drown in tips with no order — tactics before foundations, <a href="/marketing-frameworks/">frameworks</a> with no worked examples, advice with no stated limits.</p><p>This library is built the other way: foundations first, one job per page, every claim checkable. If you only remember one rule for using this site, it is this: <b>start from your decision, not from the homepage.</b></p></section>
   <section class="block"><h2>Pick your path</h2><ol class="steps"><li><b>Learn a discipline.</b> New to an area? Start at its discipline page — e.g. <a href="/seo/">SEO</a>, <a href="/email-marketing/">email marketing</a>, <a href="/marketing-strategy/">strategy</a> — and read its guides in order. Foundations first, advanced pages later.</li><li><b>Solve one job.</b> Have a decision to make? Search the library for the exact task — <a href="/seo/keyword-research/">keyword research</a>, <a href="/email-marketing/email-marketing/">email marketing</a>, <a href="/ppc/google-search-ads/">Google Search ads</a> — and follow the method, worked example and mistakes list.</li><li><b>Copy a playbook.</b> Work in a specific industry? The <a href="/saas-marketing/">25 industry and business playbooks</a> translate the general guides to your context — SaaS, real estate, healthcare, small business and more.</li></ol></section>
-  <section class="block"><h2>How the library is organised</h2><ul class="ticks"><li><b>15 disciplines</b> — from <a href="/marketing-fundamentals/">fundamentals</a> and <a href="/market-research/">research</a> to <a href="/martech-ai/">martech &amp; AI</a>. Each discipline page lists its guides in learning order.</li><li><b>277 guides</b> — one page, one job. Every guide follows the same shape: definition, method, worked example with numbers, common mistakes, FAQs, cited sources.</li><li><b>25 playbooks</b> — industry, business-type and career guides that apply the library to a real context.</li><li><b>Journal &amp; case studies</b> — the <a href="/blog/">journal</a> goes deeper on single questions; <a href="/case-studies/">case studies</a> show what worked, with numbers.</li><li><b>Templates</b> — <a href="/resources/">copy-paste resources</a>: briefs, calendars, audits and calculators.</li></ul></section>
+  <section class="block"><h2>How the library is organised</h2><ul class="ticks"><li><b>15 disciplines</b> — from <a href="/marketing-fundamentals/">fundamentals</a> and <a href="/market-research/">research</a> to <a href="/martech-ai/">martech &amp; AI</a>. Each discipline page lists its guides in learning order.</li><li><b>277 guides</b> — one page, one job. Every guide follows the same shape: definition, method, worked example with numbers, common mistakes, FAQs, cited sources.</li><li><b>25 playbooks</b> — industry, business-type and career guides that apply the library to a real context.</li><li><b>Journal &amp; case studies</b> — the <a href="/blog/">journal</a> goes deeper on single questions; <a href="/case-studies/">case studies</a> show what worked, with numbers.</li><li><b>Templates &amp; tools</b> — <a href="/resources/">interactive planners</a> that autosave in your browser: briefs, calendars, audits and a budget allocator.</li></ul></section>
   <section class="block"><h2>Who it is for</h2><ul class="ticks"><li><b>Founders doing their own marketing</b> — follow path 2: one job at a time, no theory detours.</li><li><b>Marketers levelling up</b> — follow path 1 in your weakest discipline, then path 3 for your industry.</li><li><b>Students</b> — read <a href="/marketing-fundamentals/">fundamentals</a> and <a href="/marketing-frameworks/">frameworks</a> end to end; cite the primary sources, not us.</li></ul></section>
   <section class="block"><h2>How a guide is built</h2><ol class="steps"><li><b>Define the job.</b> One intent per page, checked against what searchers actually ask.</li><li><b>Write to the procedure.</b> Definition, method, worked example with numbers, mistakes, FAQs — no filler sections.</li><li><b>Show the evidence.</b> Peer-reviewed papers first, then industry studies, then official docs — each with a plain-English note on what it means for you.</li><li><b>State the limits.</b> Every guide says where it does not apply. Frameworks chained, not worshipped.</li></ol></section>
-  <section class="block"><h2>Money and measurement topics</h2><p><a href="/marketing-analytics/customer-acquisition-cost/">CAC</a>, <a href="/marketing-analytics/marketing-roi/">ROI</a>, <a href="/marketing-analytics/return-on-advertising-spend/">ROAS</a> and <a href="/marketing-analytics/attribution-modelling/">attribution</a> pages show formulas with numerators, windows and baseline warnings. They recommend triangulation (last-click for direction, cohorts for pattern, incrementality for causality) and never present a single metric as truth. No affiliate placements: tool pages score by job and total cost, and say what to skip.</p></section>
-  <section class="block"><h2>What this site is not</h2><ul class="ticks"><li>No news cycle and no hot takes — pages are reference editions, reviewed, not rushed.</li><li>No guru advice without evidence — claims link to sources you can inspect.</li><li>No pay-to-rank tool lists — no affiliate placements anywhere.</li></ul></section>
-  <section class="block"><h2>Recent corrections</h2><p>Corrections are published here, not silently absorbed. December 2026: fixed the churn-adjusted payback maths in the <a href="/marketing-analytics/customer-acquisition-cost/">customer acquisition cost guide</a> — with 5% monthly churn, a $150 <a href="/marketing-analytics/customer-acquisition-cost/">CAC</a> at $50 monthly profit pays back in about 3.2 months, not past five as previously stated; the full month-by-month walk is now shown so readers can check it.</p><p>Replaced generic homepage source links with specific cited pages plus plain-English notes on every money-topic guide (acquisition cost, lifetime value, <a href="/marketing-analytics/marketing-roi/">ROI</a>, <a href="/marketing-analytics/return-on-advertising-spend/">ROAS</a>, <a href="/marketing-analytics/attribution-modelling/">attribution</a>, <a href="/ppc/cost-per-acquisition/">CPA</a>, budget, <a href="/marketing-analytics/conversion-tracking/">conversion tracking</a>). Rewrote several hundred template-generated sentences where topic names had been substituted into fixed grammar. Each fix sits inside the affected page's December 2026 review.</p></section>
+  <section class="block"><h2>Money and measurement topics</h2><p><a href="/marketing-analytics/customer-acquisition-cost/">CAC</a>, <a href="/marketing-analytics/marketing-roi/">ROI</a>, <a href="/marketing-analytics/return-on-advertising-spend/">ROAS</a> and <a href="/marketing-analytics/attribution-modelling/">attribution</a> pages show formulas with numerators, windows and baseline warnings. They recommend triangulation (last-click for direction, cohorts for pattern, incrementality for causality) and never present a single metric as truth. Tool pages score by job and total cost, and say what to skip.</p><p>Six Resources picks areas (books, creator kit, desk setup, reading setup, gaming laptops and software) carry disclosed Amazon.in affiliate links (tag marketersguid-21): picks follow published criteria on each page, commission size never decides a pick, and no manufacturer pays for placement.</p></section>
+  <section class="block"><h2>What this site is not</h2><ul class="ticks"><li>No news cycle and no hot takes — pages are reference editions, reviewed, not rushed.</li><li>No guru advice without evidence — claims link to sources you can inspect.</li><li>No pay-to-rank lists — no manufacturer can pay for placement. Amazon.in affiliate links appear only on the six disclosed Resources picks areas.</li></ul></section>
+  <section class="block"><h2>Recent corrections</h2><p>Corrections are published here, not silently absorbed. December 2026: fixed the churn-adjusted payback maths in the <a href="/marketing-analytics/customer-acquisition-cost/">customer acquisition cost guide</a> — with 5% monthly churn, a $150 <a href="/marketing-analytics/customer-acquisition-cost/">CAC</a> at $50 monthly profit pays back in about 3.2 months, not past five as previously stated; the full month-by-month walk is now shown so readers can check it.</p><p>Replaced generic homepage source links with specific cited pages plus plain-English notes on every money-topic guide (acquisition cost, lifetime value, <a href="/marketing-analytics/marketing-roi/">ROI</a>, <a href="/marketing-analytics/return-on-advertising-spend/">ROAS</a>, <a href="/marketing-analytics/attribution-modelling/">attribution</a>, <a href="/ppc/cost-per-acquisition/">CPA</a>, budget, <a href="/marketing-analytics/conversion-tracking/">conversion tracking</a>). Rewrote several hundred template-generated sentences where topic names had been substituted into fixed grammar.</p><p>Each fix sits inside the affected page's December 2026 review. Also in December 2026: added six disclosed Amazon.in picks areas in Resources (books integrated into the marketing-books shelf, plus creator kit, desk setup, reading setup, gaming laptops and software pages) under Associate tag marketersguid-21 — selection criteria are published on each page, commission never decides a pick, and no manufacturer pays for placement.</p></section>
   <section class="block"><h2>Dates, corrections and contact</h2><p>The library was written in November 2026. There are no invented per-page publish dates; substantively refreshed pages carry the review month in the byline. Found an error — a broken link, an outdated platform limit, a number that no longer holds?</p><p>Send the page URL and the exact sentence to <a href="/contact/">contact</a>; consequential errors are checked against primary documentation and the fix is recorded in the byline. You may quote short passages with <a href="/marketing-analytics/attribution-modelling/">attribution</a> and a link; do not republish full guides.</p></section></div></main>
 
 <footer><div class="foot-grid">
@@ -174,7 +231,7 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
 <div><h3 class="footh">Library</h3><a href="/case-studies/">Case Studies</a><a href="/blog/">Journal</a><a href="/resources/">Templates &amp; Resources</a><a href="/sitemap/">Sitemap</a><a href="/about/">How we write</a><a href="/contact/">Contact</a></div>
 </div><div class="foot-base">© <span id="year">2026</span> MarketersGuide.org — Understand Marketing. Master the Discipline. · <a href="/sitemap/" style="display:inline">Sitemap</a></div></footer>
 
-<script type="module" src="/src/app.js?v=04baccbb2cb5"></script>
+<script type="module" src="/src/app.js?v=1497a54eab"></script>
 
 </body>
 </html>
