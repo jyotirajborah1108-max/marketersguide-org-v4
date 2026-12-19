@@ -13,6 +13,8 @@ function relatedPostsFor(catSlug, n=3){
 }
 import { directAnswer, keyConcepts, stepsFor, examplesFor, mistakesFor, faqsFor, openerFor, topicMeta, relatedTopics, topicMapFor, clusterOf, LIBRARY_EDITION, authorityLinks } from "./content.js";
 import { getGuide } from "./guides.js";
+import { TOOLS, WEEK_FIELDS } from "./tools-defs.js";
+import { PICK_PAGES, BOOK_PICKS, amazonLink } from "./products.js";
 import { GUIDE_INTENT } from "./intent.js";
 import { searcherIntentFor } from "./searcher-intent.js";
 const INTENT_LABEL = { informational:"learn how it works", commercial:"compare options", transactional:"do or use something", navigational:"find your way around" };
@@ -513,6 +515,7 @@ function renderCollectionGuide(it, col, g){
   ${paras(g.intro[1])}
   <nav class="toc" aria-label="Table of contents"><b>Contents</b> · ${sections.map(s=>`<a href="#${s.id}">${esc(s.h)}</a>`).join(" · ")} · <a href="#howto">Method</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a> · <a href="#faqs">FAQs</a></nav>
   ${sections.map(s=>`<section class="block" id="${s.id}"><h2>${esc(s.h)}</h2>${paras(s.body)}</section>`).join("")}
+  ${it.slug === "marketing-books" ? bookPicksSection() : ""}
   <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps">${g.steps.map(([k,v])=>`<li><b>${esc(k)}.</b> ${rich(v)}</li>`).join("")}</ol></section>
   <section class="block" id="examples"><h2>Worked examples</h2>${g.examples.map(x=>`<h3>${esc(x.title)}</h3>${paras(x.body)}`).join("")}</section>
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn">${g.mistakes.map(x=>`<li>${rich(x)}</li>`).join("")}</ul></section>
@@ -568,6 +571,8 @@ function searchAll(q){
   for (const it of [...INDUSTRIES,...BUSINESS_TYPES,...CAREERS]){ if (it.title.toLowerCase().includes(q)||it.description.toLowerCase().includes(q)) score.push({r:1.5,kind:"Guide",title:it.title,href:`${LINK}/${it.slug}/`,desc:it.description}); }
   for (const cs of CASE_STUDIES){ if ((cs.title+cs.description).toLowerCase().includes(q)) score.push({r:1.5,kind:"Case study",title:cs.title,href:`${LINK}/${cs.slug}/`,desc:cs.description}); }
   for (const b of BLOG_POSTS){ if ((b.title+b.excerpt).toLowerCase().includes(q)) score.push({r:1.5,kind:"Journal",title:b.title,href:`${LINK}/blog/${b.slug}/`,desc:b.excerpt}); }
+  for (const t of TOOLS){ const s = (t.name+" "+t.short+" "+t.desc).toLowerCase(); if (s.includes(q)) score.push({r:1.8,kind:"Template",title:t.name,href:`${LINK}/resources/${t.slug}/`,desc:t.desc}); }
+  for (const p of PICK_PAGES){ const s = (p.name+" "+p.short+" "+p.desc).toLowerCase(); if (s.includes(q)) score.push({r:1.7,kind:"Gear guide",title:p.name,href:`${LINK}${pickHref(p)}`,desc:p.desc}); }
   return score.sort((a,b2)=>b2.r-a.r).slice(0,40);
 }
 function renderSearch(q, filter){
@@ -593,79 +598,268 @@ function renderSitemap(){
   app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Sitemap"}])}<h1>Sitemap</h1><p class="lede">${CATEGORIES.reduce((a,c)=>a+c.topics.length,0)} guides across 15 disciplines. This page doubles as the human sitemap; crawlers use the same structure.</p>
   <div class="toc"><b>What each page is for.</b> Every link carries its target keyword and funnel intent <span class="tiny">(informational: learn how it works · commercial: compare options · transactional: use a tool, template or audit · navigational: hub pages that route you onward)</span> — hover any link to see the job the searcher is trying to do.</div>
   <section class="block"><h2>How this content is made</h2>${paras(`Flagship guides are written by the Marketers Guide editorial team with cited sources. Reference pages follow documented templates with worked examples; community pages are labelled as such. No per-page publish dates are shown because none predate this library edition (${LIBRARY_EDITION}) — provenance is stated on each page instead of implied.`)}</section>
+  <section class="block"><h2>Templates &amp; tools <span class="tiny">interactive · transactional</span></h2><div class="chips">${TOOLS.map(t=>smLink(LINK+"/resources/"+t.slug+"/", t.name, t.short.toLowerCase(), "transactional")).join("")}${PICK_PAGES.map(p=>smLink(LINK+pickHref(p), p.name, p.short.toLowerCase(), "transactional")).join("")}</div></section>
   ${CATEGORIES.map(c=>`<section class="block"><h2><a href="${LINK}/${c.slug}/" title="${smTip(c.title.toLowerCase(), "navigational")}" data-intent="navigational">${c.num} · ${c.title}</a></h2><div class="chips">${c.topics.map(t=>smGuideLink(c,t)).join("")}</div></section>`).join("")}
   <section class="block"><h2>Industries <span class="tiny">playbooks · commercial</span></h2><div class="chips">${INDUSTRIES.map(i=>smLink(LINK+"/"+i.slug+"/", i.title, (i.title||"").toLowerCase(), "commercial")).join("")}</div></section>
   <section class="block"><h2>Business types &amp; careers <span class="tiny">playbooks · commercial</span></h2><div class="chips">${[...BUSINESS_TYPES,...CAREERS].map(i=>smLink(LINK+"/"+i.slug+"/", i.title, (i.title||"").toLowerCase(), "commercial")).join("")}</div></section>
   <section class="block"><h2>Case studies &amp; journal <span class="tiny">proof &amp; support · informational</span></h2><div class="chips">${[...CASE_STUDIES.map(c=>smLink(LINK+"/"+c.slug+"/", c.title, (c.title+" case study").toLowerCase(), "informational")),...BLOG_POSTS.map(b=>smLink(LINK+"/blog/"+b.slug+"/", b.title, b.title.toLowerCase(), "informational"))].join("")}</div></section></div>`;
 }
-function renderResources(){
-  setSEO({ title:"Templates & Resources — MarketersGuide.org", path:"/resources/", description:"Practical marketing templates: briefs, calendars, audits and calculators.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Resources",path:"/resources/"}]) });
-  const items = [
-  ["Marketing plan (one page)","Objectives, audience, positioning, channels, budget, metrics — the strategy on a single sheet.",
-`MARKETING PLAN — ONE PAGE
-1. Objective (one commercial number + deadline):
-2. Audience (who, specifically):
-3. Positioning (for [audience], we are the [frame] that [difference], because [proof]):
-4. Channels + job each (acquire / nurture / retain):
-5. Budget split (acquisition __ / retention __ / brand __):
-6. Success metric + review date:`],
-  ["Content calendar","A month of topics, owners, channels and repurposing slots.",
-`CONTENT CALENDAR — MONTH OF ____
-Week | Pillar | Asset | Owner | Channel | Repurpose into | Status
-1    |        |       |       |         |                |
-2    |        |       |       |         |                |
-3    |        |       |       |         |                |
-4    |        |       |       |         |                |
-Distribution checklist per asset: newsletter / 5 social angles / 3 community posts / 2 partner shares / internal links (48h)`],
-  ["SEO audit checklist","Crawl, index, speed, relevance and authority checks in priority order.",
-`SEO AUDIT — PRIORITY ORDER
-[ ] Indexation: site: query count sane? Sitemap submitted? Noindex/robots leaks?
-[ ] Crawl: broken links, redirect chains, orphan important pages?
-[ ] Speed: Core Web Vitals pass on top 10 templates?
-[ ] Intent map: one page type per keyword cluster? Cannibalisation?
-[ ] Content: thinnest top-20 pages listed for refresh?
-[ ] Internal links: hub pages linked from all cluster siblings?
-[ ] Authority: referring domains trend? Toxic risks? Unlinked mentions?
-Top 3 fixes + owners + dates:`],
-  ["Campaign brief","Kill the vague brief: audience, insight, message, CTA, budget, success metric.",
-`CAMPAIGN BRIEF
-Audience (who, specifically):
-Insight (the tension we exploit):
-Single message (what they should think):
-Proof (why believe it):
-CTA (one action):
-Channels + roles:
-Budget + guardrails:
-Success metric + kill criteria + review date:`],
-  ["Buyer persona worksheet","Jobs, pains, gains, objections and message angles per segment.",
-`BUYER PERSONA
-Name/role:
-Job-to-be-done:
-Pains (top 3):
-Gains sought (top 3):
-Objections (top 3 + answers):
-Where they learn (channels, voices):
-Message angle that would stop their scroll:`],
-  ["Marketing budget allocator","Split spend across acquisition, retention and brand with guardrails.",
-`BUDGET ALLOCATOR
-Total monthly budget:
-Acquisition __% (new customers; judge on CAC vs first-year margin)
-Retention __% (email, onboarding, loyalty; judge on revenue per contact)
-Brand/content __% (compounding; judge on 6–12 month windows)
-Testing reserve 5–10% (new loops only; pre-agreed kill criteria)
-Reallocation review date:`]];
-  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Resources"}])}<h1>Templates &amp; resources</h1><p class="lede">Copy any template into your docs and use it today. Each prints cleanly.</p>
-  <section class="block"><h2>How to use these</h2>${parasHtml(`Press Copy text, paste into your own docs, and replace every bracketed placeholder before sharing — a template with blanks still in it signals that nobody owns it. Assign one owner and one review date on the day you adopt it; templates without owners rot within a quarter as channels, prices and team members change. Print or save to PDF for workshops where screens distract, and keep the digital copy as the version of record so improvements accumulate instead of scattering across decks.`)}</section>
-  <section class="block"><h2>Which template when</h2><ul class="ticks"><li><b>Marketing plan</b> — yearly or quarterly direction: objectives, audience, positioning, channels, budget and metrics on one sheet. Pair with the <a href="${LINK}/marketing-strategy/marketing-plan/">marketing plan guide</a> when choices need defending.</li><li><b>Content calendar</b> — monthly execution: topics, owners, channels and repurposing slots. Pair with the <a href="${LINK}/content-marketing/content-planning/">content planning guide</a> so priorities turn into production-ready specifications.</li><li><b>SEO audit</b> — quarterly health check in priority order: indexation, crawl, speed, intent mapping and authority. Pair with the <a href="${LINK}/seo/seo-audit/">SEO audit guide</a>; fix the top three findings before re-auditing.</li><li><b>Campaign brief</b> — before any significant spend: audience, insight, single message, proof, CTA, budget and kill criteria. Pair with the <a href="${LINK}/advertising/advertising-campaigns/">advertising campaigns guide</a>; vague briefs are the root cause behind most media blame.</li><li><b>Buyer persona worksheet</b> — before messaging work: jobs, pains, gains, objections and scroll-stopping angles. Pair with the <a href="${LINK}/market-research/buyer-persona/">buyer persona guide</a>; retire personas that never change a brief.</li><li><b>Budget allocator</b> — annual or quarterly planning: acquisition versus retention versus brand with guardrails and a testing reserve. Pair with the <a href="${LINK}/marketing-strategy/marketing-budget/">marketing budget guide</a> and reallocate the moment evidence arrives.</li></ul></section>
-  <div class="grid">${items.map(([t,d,tpl],i)=>`<div class="card"><span class="card-num">T0${i+1}</span><h3>${t}</h3><p>${d}</p><div style="display:flex;gap:8px"><button class="btn" data-copy="${i}">Copy text</button><button class="btn ghost" onclick="window.print()">Print / PDF</button></div></div>`).join("")}</div>
-  <section class="block"><h2>Template questions, answered</h2>${parasHtml(`<b>Do I need all six?</b> No — adopt the one that serves this quarter's constraint, then add the next when the first runs on routine. A team that runs one template weekly beats a team that downloads six and runs none.`)}${parasHtml(`<b>How often should each be revisited?</b> Plans and budgets quarterly, the SEO audit monthly on your top templates, briefs per campaign, personas yearly or when win rates slip. Put the next review date on the document itself or it will not happen.`)}${parasHtml(`<b>Can I share these with clients or students?</b> Yes — they are made to be used. Keep the attribution line when you republish adapted versions, and prefer linking here over copying the whole library; the guides around each template explain the reasoning the template compresses.`)}</section>${libraryCta()}</div>`;
+/* ---------- interactive resource tools ---------- */
+function toolBySlug(slug){ return TOOLS.find(t => t.slug === slug); }
+function toolFields(tool){
+  if (tool.kind === "calendar"){
+    const out = [...tool.fields];
+    for (let w = 1; w <= 4; w++) for (const f of WEEK_FIELDS) out.push({ id:`w${w}_${f.id}`, label:`Week ${w} — ${f.label}` });
+    return out;
+  }
+  if (tool.kind === "budget") return [...tool.fields, ...tool.buckets.map(b => ({ id:b.id, label:b.label + " (%)" }))];
+  return tool.fields;
+}
+function auditItems(tool){ return (tool.groups || []).flatMap(g => g.items); }
+function initialVals(tool){
+  const v = {};
+  if (tool.kind === "budget") for (const b of tool.buckets) v[b.id] = String(b.def);
+  return v;
+}
+function moneyFmt(n){ return "$" + Math.round(n).toLocaleString("en-US"); }
+function budgetWarnings(tool, vals){
+  const pcts = tool.buckets.map(b => parseFloat(vals[b.id]) || 0);
+  const sum = pcts.reduce((a, b) => a + b, 0);
+  const byId = {};
+  tool.buckets.forEach((b, i) => byId[b.id] = pcts[i]);
+  const w = [];
+  if (sum > 0 && sum !== 100) w.push(`Percentages add to ${sum}%, not 100% — balance them before approving this budget.`);
+  if (byId.testing > 0 && byId.testing < 5) w.push("Testing reserve under 5% leaves almost nothing to learn with — new loops will never get a fair trial.");
+  if (byId.testing > 20) w.push("A testing reserve over 20% usually means proven channels are being starved to fund experiments that have not earned it yet.");
+  if (byId.acquisition > 70) w.push("Acquisition above 70% typically starves retention — check churn before scaling spend on new customers.");
+  if (byId.acquisition > 50 && byId.retention < 15) w.push("Retention under 15% while acquisition dominates is a leaky-bucket risk: new customers arrive into a base that is leaving.");
+  return w;
+}
+function filled(v){ return v !== undefined && v !== null && String(v).trim() !== "" && v !== false; }
+function toolDocText(tool, vals){
+  const line = (label, val) => `${label}: ${filled(val) ? String(val).trim() : "________"}`;
+  if (tool.kind === "audit"){
+    const parts = [tool.name.toUpperCase(), ""];
+    for (const g of tool.groups){
+      parts.push(g.title);
+      for (const it of g.items) parts.push(`[${vals[it.id] ? "x" : " "}] ${it.label}`);
+      parts.push("");
+    }
+    for (const f of tool.fields) parts.push(line(f.label, vals[f.id]));
+    return parts.join("\n");
+  }
+  if (tool.kind === "calendar"){
+    const parts = [tool.name.toUpperCase(), ...tool.fields.map(f => line(f.label, vals[f.id])), ""];
+    for (let w = 1; w <= 4; w++){
+      parts.push(`Week ${w} — ${filled(vals[`w${w}_asset`]) ? String(vals[`w${w}_asset`]).trim() : "________"} (${filled(vals[`w${w}_channel`]) ? vals[`w${w}_channel`] : "channel not set"})`);
+      parts.push(`  Pillar: ${filled(vals[`w${w}_pillar`]) ? vals[`w${w}_pillar`] : "________"} · Owner: ${filled(vals[`w${w}_owner`]) ? vals[`w${w}_owner`] : "________"} · Status: ${filled(vals[`w${w}_status`]) ? vals[`w${w}_status`] : "Planned"}`);
+      parts.push(`  Repurpose into: ${filled(vals[`w${w}_repurpose`]) ? vals[`w${w}_repurpose`] : "________"}`);
+    }
+    if (tool.checks && tool.checks.length){
+      parts.push("", "Distribution checklist (per asset):");
+      for (const c of tool.checks) parts.push(`[${vals[c.id] ? "x" : " "}] ${c.label}`);
+    }
+    return parts.join("\n");
+  }
+  if (tool.kind === "budget"){
+    const total = parseFloat(vals.total) || 0;
+    const pcts = tool.buckets.map(b => parseFloat(vals[b.id]) || 0);
+    const sum = pcts.reduce((a, b) => a + b, 0);
+    const parts = [tool.name.toUpperCase(), `Total monthly budget: ${total ? moneyFmt(total) : "________"}`, ""];
+    tool.buckets.forEach((b, i) => parts.push(`${b.label}: ${pcts[i]}%${total ? ` = ${moneyFmt(total * pcts[i] / 100)} / month` : ""}`));
+    parts.push(`Total allocated: ${sum}%`, line("Reallocation review date", vals.reviewDate));
+    const warns = budgetWarnings(tool, vals);
+    if (warns.length){ parts.push("", "Guardrails to check:"); for (const w of warns) parts.push(`! ${w}`); }
+    return parts.join("\n");
+  }
+  return [tool.name.toUpperCase(), ...tool.fields.map(f => line(f.label, vals[f.id]))].join("\n");
+}
+function toolDocHtml(tool, vals){
+  const v = x => filled(x) ? esc(String(x).trim()) : "<em>Not filled in yet</em>";
+  const cell = x => filled(x) ? esc(String(x).trim()) : "—";
+  const row = (label, val) => `<p><span class="dlabel">${label}</span><span class="dval">${v(val)}</span></p>`;
+  if (tool.kind === "audit"){
+    let h = `<h3>${esc(tool.name)}</h3>`;
+    for (const g of tool.groups){
+      h += `<h4>${esc(g.title)}</h4>` + g.items.map(it => `<div class="chk ${vals[it.id] ? "done" : "todo"}">${esc(it.label)}${it.hint ? `<span>${esc(it.hint)}</span>` : ""}</div>`).join("");
+    }
+    return h + tool.fields.map(f => row(f.label, vals[f.id])).join("");
+  }
+  if (tool.kind === "calendar"){
+    let h = `<h3>${esc(tool.name)}</h3>` + tool.fields.map(f => row(f.label, vals[f.id])).join("");
+    h += `<div class="tool-table-wrap"><table><tr><th>Week</th><th>Pillar</th><th>Asset</th><th>Owner</th><th>Channel</th><th>Repurpose into</th><th>Status</th></tr>`;
+    for (let w = 1; w <= 4; w++) h += `<tr><td>${w}</td><td>${cell(vals[`w${w}_pillar`])}</td><td>${cell(vals[`w${w}_asset`])}</td><td>${cell(vals[`w${w}_owner`])}</td><td>${cell(vals[`w${w}_channel`])}</td><td>${cell(vals[`w${w}_repurpose`])}</td><td>${cell(vals[`w${w}_status`])}</td></tr>`;
+    h += `</table></div>`;
+    if (tool.checks && tool.checks.length) h += `<h4>Distribution checklist — every asset</h4>` + tool.checks.map(c => `<div class="chk ${vals[c.id] ? "done" : "todo"}">${esc(c.label)}</div>`).join("");
+    return h;
+  }
+  if (tool.kind === "budget"){
+    const total = parseFloat(vals.total) || 0;
+    const pcts = tool.buckets.map(b => parseFloat(vals[b.id]) || 0);
+    const sum = pcts.reduce((a, b) => a + b, 0);
+    let h = `<h3>${esc(tool.name)}</h3><p><span class="dlabel">Total per month</span><span class="dval">${total ? moneyFmt(total) : "<em>Not filled in yet</em>"}</span></p>`;
+    h += `<div class="tool-table-wrap"><table><tr><th>Bucket</th><th>Share</th><th>Per month</th></tr>`;
+    tool.buckets.forEach((b, i) => h += `<tr><td><b>${esc(b.label)}</b><br><span style="color:var(--muted);font-size:12.5px">${esc(b.note)}</span></td><td>${pcts[i]}%</td><td>${total ? moneyFmt(total * pcts[i] / 100) : "—"}</td></tr>`);
+    h += `<tr class="tot"><td>Total allocated</td><td>${sum}%</td><td>${total && sum === 100 ? moneyFmt(total) : "—"}</td></tr></table></div>`;
+    const warns = budgetWarnings(tool, vals);
+    if (warns.length) h += `<div class="tool-warn"><b>Guardrails to check</b><ul style="margin:0;padding-left:18px">${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>`;
+    return h + row("Reallocation review date", vals.reviewDate);
+  }
+  return `<h3>${esc(tool.name)}</h3>` + tool.fields.map(f => row(f.label, vals[f.id])).join("");
+}
+function fieldInputHtml(f){
+  const hint = f.hint ? `<span class="hint">${esc(f.hint)}</span>` : "";
+  if (f.type === "textarea") return `<label>${esc(f.label)}<textarea name="${f.id}" rows="3" placeholder="${esc(f.ph || "")}"></textarea>${hint}</label>`;
+  if (f.type === "select") return `<label>${esc(f.label)}<select name="${f.id}"><option value="">Select…</option>${(f.options || []).map(o => `<option>${esc(o)}</option>`).join("")}</select>${hint}</label>`;
+  return `<label>${esc(f.label)}<input type="${f.type || "text"}" name="${f.id}" placeholder="${esc(f.ph || "")}">${hint}</label>`;
+}
+function toolFormHtml(tool){
+  if (tool.kind === "audit"){
+    let h = tool.groups.map(g => `<fieldset><legend>${esc(g.title)}</legend>${g.items.map(it => `<label class="check"><input type="checkbox" name="${it.id}"><span>${esc(it.label)}${it.hint ? `<small>${esc(it.hint)}</small>` : ""}</span></label>`).join("")}</fieldset>`).join("");
+    return h + tool.fields.map(fieldInputHtml).join("");
+  }
+  if (tool.kind === "calendar"){
+    let h = tool.fields.map(fieldInputHtml).join("");
+    for (let w = 1; w <= 4; w++){
+      h += `<fieldset><legend>Week ${w}</legend>` + WEEK_FIELDS.map(f => fieldInputHtml({ ...f, id:`w${w}_${f.id}`, type: f.options ? "select" : "text" })).join("") + `</fieldset>`;
+    }
+    if (tool.checks && tool.checks.length) h += `<fieldset><legend>Distribution checklist — every asset</legend>` + tool.checks.map(c => `<label class="check"><input type="checkbox" name="${c.id}"><span>${esc(c.label)}</span></label>`).join("") + `</fieldset>`;
+    return h;
+  }
+  if (tool.kind === "budget"){
+    let h = tool.fields.map(fieldInputHtml).join("");
+    h += tool.buckets.map(b => `<fieldset><legend>${esc(b.label)}</legend><span class="hint" style="display:block;margin-bottom:6px">${esc(b.note)}</span><div class="range-row"><input type="range" name="${b.id}_r" min="0" max="100" step="1" value="${b.def}" aria-label="${esc(b.label)} percentage"><input type="number" name="${b.id}_n" min="0" max="100" value="${b.def}" aria-label="${esc(b.label)} percent"><span>%</span></div><div class="bucket-amt" id="amt_${b.id}">— / month</div></fieldset>`).join("");
+    return h;
+  }
+  return tool.fields.map(fieldInputHtml).join("");
+}
+function toolProgress(tool, vals){
+  if (tool.kind === "audit"){
+    const items = auditItems(tool);
+    return items.length ? Math.round(items.filter(it => vals[it.id]).length / items.length * 100) : 0;
+  }
+  const fields = toolFields(tool);
+  let done = fields.filter(f => filled(vals[f.id])).length;
+  let all = fields.length;
+  if (tool.checks){ done += tool.checks.filter(c => vals[c.id]).length; all += tool.checks.length; }
+  return all ? Math.round(done / all * 100) : 0;
+}
+function renderTool(slug){
+  const tool = toolBySlug(slug);
+  if (!tool) return render404();
+  setSEO({ title:tool.metaTitle, path:`/resources/${tool.slug}/`, description:tool.metaDesc, jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Resources",path:"/resources/"},{name:tool.short,path:`/resources/${tool.slug}/`}]) });
+  const others = TOOLS.filter(t => t.slug !== tool.slug).map(t => `<a class="card" href="${LINK}/resources/${t.slug}/"><span class="card-num">${t.code}</span><h3>${t.name}</h3><p>${t.desc}</p><span class="card-meta">Open tool →</span></a>`).join("");
+  app.innerHTML = `<div class="wrap"><div class="tool-no-print">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Resources",href:LINK+"/resources/"},{name:tool.short}])}<p class="eyebrow">Free tool · ${tool.code}</p><h1>${tool.name}</h1><p class="lede">${tool.desc}</p><section class="block">${parasHtml(tool.intro)}</section></div>
+  <div class="tool-actions tool-no-print"><div class="tool-progress"><div id="toolBar"></div></div><span class="tool-progress-label" id="toolPct">0% filled in</span></div>
+  <div class="tool-actions tool-no-print"><button class="btn" id="toolCopy">Copy document</button><button class="btn ghost" id="toolDl">Download .txt</button><button class="btn ghost" id="toolPrint">Print / PDF</button><button class="btn ghost" id="toolExample">Fill with an example</button><button class="btn ghost" id="toolClear">Clear</button></div>
+  <p class="tiny tool-no-print" id="toolSaved">Your entries autosave in this browser only — nothing is sent anywhere. Copy, download or print to keep your version.</p>
+  <div class="tool-layout"><section class="tool-no-print"><h2>Fill it in</h2><form id="toolForm" class="form tool-form" onsubmit="return false">${toolFormHtml(tool)}</form></section>
+  <aside class="tool-preview"><h2>Your document</h2><div class="tool-doc" id="toolDoc">${toolDocHtml(tool, initialVals(tool))}</div></aside></div>
+  <div class="tool-no-print"><section class="block"><h2>How to use this properly</h2>${parasHtml(tool.howto)}</section>
+  ${faqBlock(tool.faqs)}
+  <section class="block"><h2>Pair this tool with the guide</h2>${parasHtml(`This template compresses the method in the <a href="${LINK}${tool.guidePath}">${tool.guideLabel}</a>. If a field here is hard to fill in, that guide is where the reasoning lives — read the relevant section, then come back and finish the line.`)}</section>
+  <section class="block"><h2>Other templates</h2><div class="grid">${others}</div></section>${libraryCta()}</div></div>`;
   if (!isBrowser) return;
-  app.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click", async ()=>{
-    const txt = items[+b.dataset.copy][2];
-    try { await navigator.clipboard.writeText(txt); b.textContent = "Copied ✓"; }
-    catch { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); b.textContent = "Copied ✓"; }
-    setTimeout(()=>b.textContent="Copy text", 1600);
-  }));
+  bindTool(tool);
+}
+function bindTool(tool){
+  const form = $("#toolForm"), doc = $("#toolDoc");
+  if (!form || !doc) return;
+  const KEY = "mg_tool_" + tool.slug;
+  const collect = () => {
+    const vals = {};
+    form.querySelectorAll("[name]").forEach(el => {
+      if (tool.kind === "budget" && /_(r|n)$/.test(el.name)) vals[el.name.slice(0, -2)] = el.value;
+      else if (el.type === "checkbox") vals[el.name] = el.checked;
+      else vals[el.name] = el.value;
+    });
+    return vals;
+  };
+  const apply = vals => {
+    form.querySelectorAll("[name]").forEach(el => {
+      if (tool.kind === "budget" && /_(r|n)$/.test(el.name)){ const v = vals[el.name.slice(0, -2)]; if (v !== undefined) el.value = v; }
+      else if (el.type === "checkbox"){ if (vals[el.name] !== undefined) el.checked = !!vals[el.name]; }
+      else if (vals[el.name] !== undefined) el.value = vals[el.name];
+    });
+  };
+  const update = () => {
+    const vals = collect();
+    doc.innerHTML = toolDocHtml(tool, vals);
+    const pct = toolProgress(tool, vals);
+    const bar = $("#toolBar"), lab = $("#toolPct");
+    if (bar) bar.style.width = pct + "%";
+    if (lab) lab.textContent = (tool.kind === "audit" ? `${auditItems(tool).filter(it => vals[it.id]).length} of ${auditItems(tool).length} checks passed` : `${pct}% filled in`);
+    if (tool.kind === "budget"){
+      const total = parseFloat(vals.total) || 0;
+      for (const b of tool.buckets){ const s = $("#amt_" + b.id); if (s) s.textContent = total ? `${moneyFmt(total * (parseFloat(vals[b.id]) || 0) / 100)} / month` : "— / month"; }
+    }
+    try { localStorage.setItem(KEY, JSON.stringify(vals)); } catch(e){}
+  };
+  try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) apply(saved); } catch(e){}
+  form.addEventListener("input", e => {
+    if (tool.kind === "budget" && e.target.name && /_(r|n)$/.test(e.target.name)){
+      const base = e.target.name.slice(0, -2), other = form.querySelector(`[name="${base}_${e.target.name.endsWith("_r") ? "n" : "r"}"]`);
+      if (other) other.value = e.target.value;
+    }
+    update();
+  });
+  form.addEventListener("change", update);
+  const flash = (btn, txt, done) => { const old = btn.textContent; btn.textContent = done; setTimeout(() => btn.textContent = old, 1600); };
+  $("#toolCopy").addEventListener("click", async e => {
+    const txt = toolDocText(tool, collect()), btn = e.currentTarget;
+    try { await navigator.clipboard.writeText(txt); }
+    catch { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+    flash(btn, btn.textContent, "Copied ✓");
+  });
+  $("#toolDl").addEventListener("click", () => {
+    const blob = new Blob([toolDocText(tool, collect())], { type:"text/plain" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = tool.slug + ".txt"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $("#toolPrint").addEventListener("click", () => window.print());
+  $("#toolExample").addEventListener("click", () => { apply(tool.example); update(); const s = $("#toolSaved"); if (s) s.textContent = "Example filled in — edit any line to make it yours. Your edits autosave here."; });
+  $("#toolClear").addEventListener("click", () => {
+    if (!confirm("Clear this tool? Your autosaved entries will be deleted.")) return;
+    try { localStorage.removeItem(KEY); } catch(e){}
+    form.reset(); update();
+  });
+  update();
+}
+/* ---------- Amazon.in picks pages ---------- */
+function pickHref(p){ return p.integratedInto ? p.integratedInto : `/resources/${p.slug}/`; }
+function pickCardHtml(p){
+  return `<div class="pick-card"><h3>${esc(p.name)}</h3><p class="pick-best">${esc(p.bestFor)}</p><p>${p.specs.map(s => esc(s)).join(" · ")}</p><p>${esc(p.why)}</p>${p.caution ? `<p class="tiny"><b>Check before buying:</b> ${esc(p.caution)}</p>` : ""}<p><a class="btn" href="${amazonLink(p.asin)}" target="_blank" rel="sponsored nofollow noopener">View on Amazon.in →</a></p><p class="pick-meta">ASIN ${esc(p.asin)} · Price and variant are live on Amazon.in — links carry our Associate tag (marketersguid-21) at no extra cost to you.</p></div>`;
+}
+function pickBySlug(slug){ return PICK_PAGES.find(p => p.slug === slug); }
+function bookPicksSection(){
+  return `<section class="block" id="buyshelf"><h2>Buy the shelf on Amazon.in</h2><div class="answer"><b>Affiliate disclosure:</b> the buttons below are Amazon.in affiliate links (tag marketersguid-21). If you buy through them we may earn a commission at no extra cost to you. Titles are chosen by the shelf criteria in this guide — no publisher or manufacturer pays for placement, and we do not print prices because they change; check the live price and edition on Amazon.in.</div>${BOOK_PICKS.map(pickCardHtml).join("")}</section>`;
+}
+function renderPickPage(slug){
+  const page = pickBySlug(slug);
+  if (!page || page.integratedInto) return render404();
+  setSEO({ title:page.metaTitle, path:`/resources/${page.slug}/`, description:page.metaDesc, jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Resources",path:"/resources/"},{name:page.short,path:`/resources/${page.slug}/`}]) });
+  const others = PICK_PAGES.filter(p => p.slug !== page.slug).map(p => `<a class="card" href="${LINK}${pickHref(p)}"><span class="card-num">${p.code}</span><h3>${p.name}</h3><p>${p.desc}</p><span class="card-meta">Open picks →</span></a>`).join("");
+  const pairLinks = [`<a href="${LINK}${page.guidePath}">${page.guideLabel}</a>`];
+  if (page.guide2Path) pairLinks.push(`<a href="${LINK}${page.guide2Path}">${page.guide2Label}</a>`);
+  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Resources",href:LINK+"/resources/"},{name:page.short}])}
+  <p class="eyebrow">Gear &amp; book picks · ${page.code}</p><h1>${page.name}</h1><p class="lede">${page.desc}</p>
+  <div class="answer"><b>Affiliate disclosure:</b> buttons on this page are Amazon.in affiliate links carrying our Associate tag (marketersguid-21). If you buy through them we may earn a commission at no extra cost to you. Picks are chosen by the criteria below — no manufacturer pays for placement, commission size never decides a pick, and we do not print prices because they change; the live price, variant and stock are on Amazon.in.</div>
+  <section class="block">${parasHtml(page.intro)}</section>
+  <section class="block"><h2>How we choose</h2><ul class="ticks">${page.criteria.map(([h, b]) => `<li><b>${esc(h)}.</b> ${esc(b)}</li>`).join("")}</ul></section>
+  <section class="block"><h2>The picks</h2>${page.products.length ? page.products.map(pickCardHtml).join("") : `<p>This shortlist is being verified one product at a time against live Amazon.in pages (title, ASIN and specifications checked). Picks appear here only once verified — the criteria above are the standard every entry must pass.</p>`}</section>
+  <section class="block"><h2>Common mistakes</h2><ul class="ticks warn">${page.mistakes.map(m => `<li>${esc(m)}</li>`).join("")}</ul></section>
+  ${faqBlock(page.faqs)}
+  <section class="block"><h2>Pair these picks with the guide</h2>${parasHtml(`Gear and books earn their keep inside a workflow. Work through ${pairLinks.join(" and ")} for the method, then come back to this page and buy only what the method actually requires.`)}</section>
+  <div class="tool-no-print"><section class="block"><h2>Other picks</h2><div class="grid">${others}</div></section>${libraryCta()}</div></div>`;
+}
+function renderResources(){
+  setSEO({ title:"Templates & Resources — MarketersGuide.org", path:"/resources/", description:"Free interactive marketing templates: one-page plan, content calendar, SEO audit checklist, campaign brief, persona worksheet and budget allocator. Fill, autosave, print.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Resources",path:"/resources/"}]) });
+  app.innerHTML = `<div class="wrap">${breadcrumbs([{name:"Home",href:LINK+"/"},{name:"Resources"}])}<h1>Templates &amp; resources</h1><p class="lede">Six working tools, not downloads. Open one, fill it in, and take away your finished document.</p>
+  <section class="block"><h2>How to use these</h2>${parasHtml(`Open a tool and fill in the fields — your document builds beside the form as you type, and your entries autosave in this browser (nothing is sent anywhere, and no account is needed). When it reads like a decision rather than a worksheet, copy it into your docs, download it as text, or print it to PDF for the workshop wall. Assign one owner and one review date on the day you adopt a template; documents without owners rot within a quarter as channels, prices and team members change. The finished version you copy out is the one to keep as the version of record, so improvements accumulate instead of scattering across decks.`)}</section>
+  <section class="block"><h2>Which template when</h2><ul class="ticks"><li><b><a href="${LINK}/resources/marketing-plan/">Marketing plan</a></b> — yearly or quarterly direction: objectives, audience, positioning, channels, budget and metrics on one sheet. Pair with the <a href="${LINK}/marketing-strategy/marketing-plan/">marketing plan guide</a> when choices need defending.</li><li><b><a href="${LINK}/resources/content-calendar/">Content calendar</a></b> — monthly execution: topics, owners, channels and repurposing slots. Pair with the <a href="${LINK}/content-marketing/content-planning/">content planning guide</a> so priorities turn into production-ready specifications.</li><li><b><a href="${LINK}/resources/seo-audit-checklist/">SEO audit</a></b> — quarterly health check in priority order: indexation, crawl, speed, intent mapping and authority. Pair with the <a href="${LINK}/seo/seo-audit/">SEO audit guide</a>; fix the top three findings before re-auditing.</li><li><b><a href="${LINK}/resources/campaign-brief/">Campaign brief</a></b> — before any significant spend: audience, insight, single message, proof, CTA, budget and kill criteria. Pair with the <a href="${LINK}/advertising/advertising-campaigns/">advertising campaigns guide</a>; vague briefs are the root cause behind most media blame.</li><li><b><a href="${LINK}/resources/buyer-persona/">Buyer persona worksheet</a></b> — before messaging work: jobs, pains, gains, objections and scroll-stopping angles. Pair with the <a href="${LINK}/market-research/buyer-persona/">buyer persona guide</a>; retire personas that never change a brief.</li><li><b><a href="${LINK}/resources/budget-allocator/">Budget allocator</a></b> — annual or quarterly planning: acquisition versus retention versus brand with guardrails and a testing reserve. Pair with the <a href="${LINK}/marketing-strategy/marketing-budget/">marketing budget guide</a> and reallocate the moment evidence arrives.</li></ul></section>
+  <div class="grid">${TOOLS.map(t => `<a class="card" href="${LINK}/resources/${t.slug}/"><span class="card-num">${t.code}</span><h3>${t.name}</h3><p>${t.desc}</p><span class="card-meta">Open the tool →</span><span class="tiny" style="display:block;margin-top:4px">Fill in · autosaves here · copy / download / print your version</span></a>`).join("")}</div>
+  <section class="block"><h2>Gear &amp; book picks</h2>${parasHtml(`Beyond templates, six disclosed Amazon.in shortlists live here — one per buyer job, each with its choosing criteria stated before the products. Books integrate into the <a href="${LINK}/marketing-books/">marketing books shelf</a>; the rest are creator kit, desk setup, reading setup, gaming laptops for creators and software worth renewing. Every pick carries the same disclosure: affiliate links (tag marketersguid-21) at no extra cost to you, chosen by criteria, never by commission size.`)}<div class="grid">${PICK_PAGES.map(p=>`<a class="card" href="${LINK}${pickHref(p)}"><span class="card-num">${p.code}</span><h3>${p.name}</h3><p>${p.desc}</p><span class="card-meta">Open picks →</span></a>`).join("")}</div></section>
+  <section class="block"><h2>Template questions, answered</h2>${parasHtml(`<b>Do I need all six?</b> No — adopt the one that serves this quarter's constraint, then add the next when the first runs on routine. A team that runs one template weekly beats a team that downloads six and runs none.`)}${parasHtml(`<b>How often should each be revisited?</b> Plans and budgets quarterly, the SEO audit monthly on your top templates, briefs per campaign, personas yearly or when win rates slip. Put the next review date on the document itself or it will not happen.`)}${parasHtml(`<b>Is my work saved anywhere I can't see?</b> No. Entries save only in this browser on this device, so you can close the tab and return later. Nothing is uploaded and no account is created — copy, download or print whenever you want a portable copy.`)}${parasHtml(`<b>Can I share these with clients or students?</b> Yes — they are made to be used. Keep the attribution line when you republish adapted versions, and prefer linking here over copying the whole library; the guides around each template explain the reasoning the template compresses.`)}</section>${libraryCta()}</div>`;
 }
 function renderAdmin(){
   setSEO({ title:"Admin — MarketersGuide.org", path:"/admin/", description:"Add or edit knowledge pages stored locally (demo CMS workflow).", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Admin",path:"/admin/"}]) });
@@ -702,12 +896,12 @@ function renderAbout(){
   ${byline("Editorial standard", "Effective " + LIBRARY_EDITION)}
   <section class="block"><h2>The problem with learning marketing</h2>${parasHtml(`Marketing knowledge is scattered: a blog post here, a guru thread there, a 40-minute video that never states its assumptions. You drown in tips with no order — tactics before foundations, frameworks with no worked examples, advice with no stated limits. This library is built the other way: foundations first, one job per page, every claim checkable. If you only remember one rule for using this site, it is this: <b>start from your decision, not from the homepage.</b>`)}</section>
   <section class="block"><h2>Pick your path</h2><ol class="steps"><li><b>Learn a discipline.</b> New to an area? Start at its discipline page — e.g. <a href="${LINK}/seo/">SEO</a>, <a href="${LINK}/email-marketing/">email marketing</a>, <a href="${LINK}/marketing-strategy/">strategy</a> — and read its guides in order. Foundations first, advanced pages later.</li><li><b>Solve one job.</b> Have a decision to make? Search the library for the exact task — <a href="${LINK}/seo/keyword-research/">keyword research</a>, <a href="${LINK}/email-marketing/email-marketing/">email marketing</a>, <a href="${LINK}/ppc/google-search-ads/">Google Search ads</a> — and follow the method, worked example and mistakes list.</li><li><b>Copy a playbook.</b> Work in a specific industry? The <a href="${LINK}/saas-marketing/">25 industry and business playbooks</a> translate the general guides to your context — SaaS, real estate, healthcare, small business and more.</li></ol></section>
-  <section class="block"><h2>How the library is organised</h2><ul class="ticks"><li><b>15 disciplines</b> — from <a href="${LINK}/marketing-fundamentals/">fundamentals</a> and <a href="${LINK}/market-research/">research</a> to <a href="${LINK}/martech-ai/">martech &amp; AI</a>. Each discipline page lists its guides in learning order.</li><li><b>277 guides</b> — one page, one job. Every guide follows the same shape: definition, method, worked example with numbers, common mistakes, FAQs, cited sources.</li><li><b>25 playbooks</b> — industry, business-type and career guides that apply the library to a real context.</li><li><b>Journal &amp; case studies</b> — the <a href="${LINK}/blog/">journal</a> goes deeper on single questions; <a href="${LINK}/case-studies/">case studies</a> show what worked, with numbers.</li><li><b>Templates</b> — <a href="${LINK}/resources/">copy-paste resources</a>: briefs, calendars, audits and calculators.</li></ul></section>
+  <section class="block"><h2>How the library is organised</h2><ul class="ticks"><li><b>15 disciplines</b> — from <a href="${LINK}/marketing-fundamentals/">fundamentals</a> and <a href="${LINK}/market-research/">research</a> to <a href="${LINK}/martech-ai/">martech &amp; AI</a>. Each discipline page lists its guides in learning order.</li><li><b>277 guides</b> — one page, one job. Every guide follows the same shape: definition, method, worked example with numbers, common mistakes, FAQs, cited sources.</li><li><b>25 playbooks</b> — industry, business-type and career guides that apply the library to a real context.</li><li><b>Journal &amp; case studies</b> — the <a href="${LINK}/blog/">journal</a> goes deeper on single questions; <a href="${LINK}/case-studies/">case studies</a> show what worked, with numbers.</li><li><b>Templates &amp; tools</b> — <a href="${LINK}/resources/">interactive planners</a> that autosave in your browser: briefs, calendars, audits and a budget allocator.</li></ul></section>
   <section class="block"><h2>Who it is for</h2><ul class="ticks"><li><b>Founders doing their own marketing</b> — follow path 2: one job at a time, no theory detours.</li><li><b>Marketers levelling up</b> — follow path 1 in your weakest discipline, then path 3 for your industry.</li><li><b>Students</b> — read <a href="${LINK}/marketing-fundamentals/">fundamentals</a> and <a href="${LINK}/marketing-frameworks/">frameworks</a> end to end; cite the primary sources, not us.</li></ul></section>
   <section class="block"><h2>How a guide is built</h2><ol class="steps"><li><b>Define the job.</b> One intent per page, checked against what searchers actually ask.</li><li><b>Write to the procedure.</b> Definition, method, worked example with numbers, mistakes, FAQs — no filler sections.</li><li><b>Show the evidence.</b> Peer-reviewed papers first, then industry studies, then official docs — each with a plain-English note on what it means for you.</li><li><b>State the limits.</b> Every guide says where it does not apply. Frameworks chained, not worshipped.</li></ol></section>
-  <section class="block"><h2>Money and measurement topics</h2>${parasHtml(`CAC, ROI, ROAS and attribution pages show formulas with numerators, windows and baseline warnings. They recommend triangulation (last-click for direction, cohorts for pattern, incrementality for causality) and never present a single metric as truth. No affiliate placements: tool pages score by job and total cost, and say what to skip.`)}</section>
-  <section class="block"><h2>What this site is not</h2><ul class="ticks"><li>No news cycle and no hot takes — pages are reference editions, reviewed, not rushed.</li><li>No guru advice without evidence — claims link to sources you can inspect.</li><li>No pay-to-rank tool lists — no affiliate placements anywhere.</li></ul></section>
-  <section class="block"><h2>Recent corrections</h2>${parasHtml(`Corrections are published here, not silently absorbed. December 2026: fixed the churn-adjusted payback maths in the <a href="${LINK}/marketing-analytics/customer-acquisition-cost/">customer acquisition cost guide</a> — with 5% monthly churn, a $150 CAC at $50 monthly profit pays back in about 3.2 months, not past five as previously stated; the full month-by-month walk is now shown so readers can check it. Replaced generic homepage source links with specific cited pages plus plain-English notes on every money-topic guide (acquisition cost, lifetime value, ROI, ROAS, attribution, CPA, budget, conversion tracking). Rewrote several hundred template-generated sentences where topic names had been substituted into fixed grammar. Each fix sits inside the affected page's December 2026 review.`)}</section>
+  <section class="block"><h2>Money and measurement topics</h2>${parasHtml(`CAC, ROI, ROAS and attribution pages show formulas with numerators, windows and baseline warnings. They recommend triangulation (last-click for direction, cohorts for pattern, incrementality for causality) and never present a single metric as truth. Tool pages score by job and total cost, and say what to skip. Six Resources picks areas (books, creator kit, desk setup, reading setup, gaming laptops and software) carry disclosed Amazon.in affiliate links (tag marketersguid-21): picks follow published criteria on each page, commission size never decides a pick, and no manufacturer pays for placement.`)}</section>
+  <section class="block"><h2>What this site is not</h2><ul class="ticks"><li>No news cycle and no hot takes — pages are reference editions, reviewed, not rushed.</li><li>No guru advice without evidence — claims link to sources you can inspect.</li><li>No pay-to-rank lists — no manufacturer can pay for placement. Amazon.in affiliate links appear only on the six disclosed Resources picks areas.</li></ul></section>
+  <section class="block"><h2>Recent corrections</h2>${parasHtml(`Corrections are published here, not silently absorbed. December 2026: fixed the churn-adjusted payback maths in the <a href="${LINK}/marketing-analytics/customer-acquisition-cost/">customer acquisition cost guide</a> — with 5% monthly churn, a $150 CAC at $50 monthly profit pays back in about 3.2 months, not past five as previously stated; the full month-by-month walk is now shown so readers can check it. Replaced generic homepage source links with specific cited pages plus plain-English notes on every money-topic guide (acquisition cost, lifetime value, ROI, ROAS, attribution, CPA, budget, conversion tracking). Rewrote several hundred template-generated sentences where topic names had been substituted into fixed grammar. Each fix sits inside the affected page's December 2026 review. Also in December 2026: added six disclosed Amazon.in picks areas in Resources (books integrated into the marketing-books shelf, plus creator kit, desk setup, reading setup, gaming laptops and software pages) under Associate tag marketersguid-21 — selection criteria are published on each page, commission never decides a pick, and no manufacturer pays for placement.`)}</section>
   <section class="block"><h2>Dates, corrections and contact</h2>${parasHtml(`The library was written in ${LIBRARY_EDITION}. There are no invented per-page publish dates; substantively refreshed pages carry the review month in the byline. Found an error — a broken link, an outdated platform limit, a number that no longer holds? Send the page URL and the exact sentence to <a href="${LINK}/contact/">contact</a>; consequential errors are checked against primary documentation and the fix is recorded in the byline. You may quote short passages with attribution and a link; do not republish full guides.`)}</section></div>`;
 }
 function renderContact(){
@@ -720,7 +914,7 @@ function renderContact(){
   <section class="block"><h2>Suggest a topic</h2>${parasHtml(`Topic suggestions must name the searcher: who is asking, what decision the answer changes, and why the existing guides do not cover it. Suggestions that describe a real, unanswered question go into the topic backlog; the rest do not.`)}</section>
   <section class="block"><h2>Cite this library</h2>${parasHtml(`You may quote short passages with attribution and a link to the page. Do not republish full guides. Flagship guides carry cited sources — prefer the primary source when it settles the claim.`)}</section>
   <section class="block"><h2>Before you write</h2>${parasHtml(`Check the <a href="${LINK}/sitemap/">sitemap</a> or search first — suggested topics are often covered under a different name. Error reports need three things: the page URL, the exact sentence, and the current primary source if you have it. Topic suggestions need two: who is asking, and what decision the answer would change. Reports with sources and suggestions with named searchers go first; everything else joins the queue. No pitches, no guest posts, no link exchanges — those are deleted unread.`)}</section>
-  <section class="block"><h2>Contact questions, answered</h2>${parasHtml(`<b>Will my correction be fixed?</b> Consequential errors — broken links, outdated platform limits, numbers that no longer hold — are checked against primary documentation and the fix is recorded in the page byline. Matters of emphasis or opinion are read but rarely change reference pages.`)}${parasHtml(`<b>Can I republish your guides?</b> Short passages with attribution and a link, yes. Full guides, no — link to the living page instead so your readers always see the corrected edition.`)}${parasHtml(`<b>Do you accept guest posts or paid links?</b> No. The library has no affiliate placements and no paid entries; offers of either end the conversation.`)}</section></div>`;
+  <section class="block"><h2>Contact questions, answered</h2>${parasHtml(`<b>Will my correction be fixed?</b> Consequential errors — broken links, outdated platform limits, numbers that no longer hold — are checked against primary documentation and the fix is recorded in the page byline. Matters of emphasis or opinion are read but rarely change reference pages.`)}${parasHtml(`<b>Can I republish your guides?</b> Short passages with attribution and a link, yes. Full guides, no — link to the living page instead so your readers always see the corrected edition.`)}${parasHtml(`<b>Do you accept guest posts or paid links?</b> No. The library has no paid entries and no pay-to-rank placements. The six disclosed Amazon.in picks areas in Resources carry affiliate links chosen by published criteria — manufacturers cannot buy their way in, and pure link-selling offers are deleted unread.`)}</section></div>`;
 }
 function render404(){
   setSEO({ title:"Page not found — MarketersGuide.org", path:"/404/", description:"The page you requested does not exist. Search the library or browse the sitemap.", jsonLd: crumbLd([{name:"Home",path:"/"},{name:"Not found",path:"/404/"}]) });
@@ -767,6 +961,7 @@ export function renderPath(pathname){
   if (seg[0] === "search" && seg.length === 1) return renderSearch(qp.get("q")||"", qp.get("f")||"");
   if (seg[0] === "sitemap" && seg.length === 1) return renderSitemap();
   if (seg[0] === "resources" && seg.length === 1) return renderResources();
+  if (seg[0] === "resources" && seg.length === 2) return (pickBySlug(seg[1]) && !pickBySlug(seg[1]).integratedInto) ? renderPickPage(seg[1]) : renderTool(seg[1]);
   if (seg[0] === "about" && seg.length === 1) return renderAbout();
   if (seg[0] === "contact" && seg.length === 1) return renderContact();
   if (seg[0] === "admin" && seg.length === 1) return renderAdmin();
@@ -813,7 +1008,7 @@ function route(force=false){
   }
   const pathname = location.pathname.replace(/\/+$/, "") + "/";
   const canonicalPath = new URL(document.querySelector('link[rel="canonical"]')?.href || "", DOMAIN).pathname.replace(/\/+$/, "") + "/";
-  const dynamic = force || legacyRedirect || !app.dataset.prerendered || ["/", "/search/", "/resources/", "/admin/"].includes(pathname) || canonicalPath !== pathname;
+  const dynamic = force || legacyRedirect || !app.dataset.prerendered || ["/", "/search/", "/admin/"].includes(pathname) || pathname.startsWith("/resources/") || canonicalPath !== pathname;
   if (!dynamic) return;
   renderPath(pathname + location.search);
 }
