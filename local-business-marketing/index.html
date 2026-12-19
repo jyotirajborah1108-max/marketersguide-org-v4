@@ -121,6 +121,63 @@ html[data-theme="dark"] img{filter:brightness(.93)}
 html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:var(--line)}
 @media(max-width:1024px){#themeToggle{margin-left:auto}#navToggle{margin-left:8px}}
 /* night-mode:end */
+/* tool-pages:start */
+.tool-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin:20px 0}
+.tool-layout>*{min-width:0}
+.tool-preview{position:sticky;top:84px}
+.tool-doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;font-size:14.5px}
+.tool-doc h3{margin:.1em 0 .8em;font-size:18px}
+.tool-doc h4{margin:1.1em 0 .4em;font-size:15px}
+.tool-doc p{margin:0 0 .8em;text-align:left}
+.tool-doc .dlabel{display:block;font-family:Verdana,system-ui,sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-bottom:2px}
+.tool-doc .dval{white-space:pre-line}
+.tool-doc .dval em{color:var(--muted)}
+.tool-doc table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tool-doc th,.tool-doc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tool-doc th{font-family:Verdana,system-ui,sans-serif;font-size:12px;background:#f3efe6}
+.tool-doc tr.tot td{font-weight:700}
+.tool-table-wrap{overflow-x:auto}
+.tool-doc .chk{padding:5px 0 5px 26px;position:relative}
+.tool-doc .chk::before{position:absolute;left:2px;top:5px;font-weight:700;color:var(--accent2)}
+.tool-doc .chk.done::before{content:"✓"}
+.tool-doc .chk.todo::before{content:"☐";color:var(--muted)}
+.tool-doc .chk span{color:var(--muted);font-size:13px;display:block}
+.tool-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.tool-progress{flex:1;min-width:160px;height:10px;background:#ece7da;border-radius:999px;overflow:hidden}
+.tool-progress>div{height:100%;width:0;background:var(--accent2);border-radius:999px;transition:width .25s}
+.tool-progress-label{font-family:Verdana,system-ui,sans-serif;font-size:13px;color:var(--muted);white-space:nowrap}
+.tool-form fieldset{border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:6px 14px 12px;background:var(--card)}
+.tool-form legend{font-family:Verdana,system-ui,sans-serif;font-weight:700;font-size:14px;padding:0 6px}
+.tool-form .hint{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.tool-form label.check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.tool-form label.check input{width:auto;margin-top:3px;flex:none}
+.tool-form label.check small{display:block;color:var(--muted);font-size:12.5px}
+.tool-form .range-row{display:flex;gap:10px;align-items:center;margin-top:4px}
+.tool-form .range-row input[type=range]{flex:1}
+.tool-form .range-row input[type=number]{width:86px;flex:none}
+.tool-form .bucket-amt{font-weight:700;color:var(--accent2);font-family:Verdana,system-ui,sans-serif;font-size:13px}
+.tool-warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.tool-warn b{display:block;margin-bottom:4px}
+html[data-theme="dark"] .tool-warn{background:#2a1c0e;border-color:#7c4a12;color:#fcd9a8}
+html[data-theme="dark"] .tool-doc th{background:#1f2942}
+html[data-theme="dark"] .tool-progress{background:#1f2942}
+html[data-theme="dark"] .tool-form fieldset{background:var(--card)}
+@media(max-width:900px){.tool-layout{grid-template-columns:1fr}.tool-preview{position:static}}
+@media print{
+ .topbar,footer,.tool-no-print,.nl,#themeToggle{display:none!important}
+ body{background:#fff}
+ .wrap{max-width:none;padding:0}
+ .tool-layout{display:block;margin:0}
+ .tool-preview{position:static}
+ .tool-doc{border:0;padding:0;font-size:13px}
+ .tool-doc th{background:#fff!important}
+}
+.pick-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.pick-card h3{margin:.2em 0 .3em}
+.pick-best{font-family:Verdana,system-ui,sans-serif;font-size:13px;font-weight:700;color:var(--accent2)}
+.pick-meta{font-size:12.5px;color:var(--muted);font-family:Verdana,system-ui,sans-serif}
+a.btn{text-decoration:none;display:inline-block}
+/* tool-pages:end */
 </style>
 
 <header class="topbar"><div class="topbar-in">
@@ -159,6 +216,7 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
   <p>This guide covers catchment proof, review and referral systems, community visibility, and neighbourhood offers that fill quiet periods without discount spirals.</p>
   <nav class="toc" aria-label="Table of contents"><b>Contents</b> · <a href="#sec-be-the-obvious-local-cho">Be the obvious local choice</a> · <a href="#sec-reviews-and-referrals-as">Reviews and referrals as a system</a> · <a href="#sec-neighbourhood-offers-wit">Neighbourhood offers with rules</a> · <a href="#sec-community-moats-competit">Community moats competitors cannot copy</a> · <a href="#howto">Method</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a> · <a href="#faqs">FAQs</a></nav>
   <section class="block" id="sec-be-the-obvious-local-cho"><h2>Be the obvious local choice</h2><p>Complete every local surface: profiles with correct hours and services, geo-tagged photography, service-area pages with genuine local proof, and review velocity that never stalls. Sponsor and show up where neighbours gather — schools, clubs, high streets — with useful presence, not logo wallpaper. Track calls, direction requests and bookings by source weekly.</p></section><section class="block" id="sec-reviews-and-referrals-as"><h2>Reviews and referrals as a system</h2><p>Ask every happy customer once with a one-tap link, follow up once, respond to all publicly and briefly. Add referral prompts at the delight moment with a neighbour-friendly offer (both sides benefit, fenced and time-limited). Feature street-level stories so prospects see themselves. Referral share is the catchment health metric.</p></section><section class="block" id="sec-neighbourhood-offers-wit"><h2>Neighbourhood offers with rules</h2><p>Fill quiet periods with fenced rituals (residents evenings, off-peak clubs, seasonal services) instead of blanket discounts. Partner with complementary neighbours for cross-referrals and joint events. Report repeat rate, referral rate and quiet-period uplift — and protect full-price peaks by solving off-peak separately.</p></section><section class="block" id="sec-community-moats-competit"><h2>Community moats competitors cannot copy</h2><p>Chains outspend you; they cannot out-belong you. Sponsor the school fair and the kids team, hire locally and say so, support one visible cause for years, and show up when it floods. Community presence compounds into word-of-mouth no budget can buy and makes price competition feel disloyal. Record it all — photos, stories, thank-yous — because quiet good deeds need marketing too.</p></section>
+
   <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps"><li><b>Fix local surfaces.</b> Profiles, hours, photos, service pages with proof.</li><li><b>Run review rhythm.</b> Ask daily, respond to all, market specifics.</li><li><b>Show up locally.</b> Schools, clubs, high streets with useful presence.</li><li><b>Refer neighbours.</b> Both-side fenced offers at delight moments.</li><li><b>Fill quiet smartly.</b> Rituals and partnerships, never blanket discount.</li></ol></section>
   <section class="block" id="examples"><h2>Worked examples</h2><h3>Garage fills winter diary</h3><p>A garage launched winter-check evenings for its street database with honest pricing and while-you-wait coffee. Quiet-month bookings steadied and MOT retention rose.</p><h3>Salon builds referral engine</h3><p>A salon added bring-a-neighbour evenings and referral credits, capturing every first-timer into rebooking sequences. Referrals became a third of new clients.</p><h3>Flood response wins a decade</h3><p>A builders merchant opened early with pumps and supplies during local floods, asking payment later. A decade of loyalty followed — the story still gets retold by customers to newcomers.</p></section>
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn"><li>Relying on one aggregator for all demand.</li><li>Discounts that reset local price expectations.</li><li>Sporadic reviews that stall for months.</li></ul></section>
@@ -176,7 +234,7 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
 <div><h3 class="footh">Library</h3><a href="/case-studies/">Case Studies</a><a href="/blog/">Journal</a><a href="/resources/">Templates &amp; Resources</a><a href="/sitemap/">Sitemap</a><a href="/about/">How we write</a><a href="/contact/">Contact</a></div>
 </div><div class="foot-base">© <span id="year">2026</span> MarketersGuide.org — Understand Marketing. Master the Discipline. · <a href="/sitemap/" style="display:inline">Sitemap</a></div></footer>
 
-<script type="module" src="/src/app.js?v=04baccbb2cb5"></script>
+<script type="module" src="/src/app.js?v=1497a54eab"></script>
 
 </body>
 </html>

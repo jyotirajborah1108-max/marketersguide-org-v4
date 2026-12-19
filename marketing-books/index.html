@@ -121,6 +121,63 @@ html[data-theme="dark"] img{filter:brightness(.93)}
 html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:var(--line)}
 @media(max-width:1024px){#themeToggle{margin-left:auto}#navToggle{margin-left:8px}}
 /* night-mode:end */
+/* tool-pages:start */
+.tool-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin:20px 0}
+.tool-layout>*{min-width:0}
+.tool-preview{position:sticky;top:84px}
+.tool-doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;font-size:14.5px}
+.tool-doc h3{margin:.1em 0 .8em;font-size:18px}
+.tool-doc h4{margin:1.1em 0 .4em;font-size:15px}
+.tool-doc p{margin:0 0 .8em;text-align:left}
+.tool-doc .dlabel{display:block;font-family:Verdana,system-ui,sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-bottom:2px}
+.tool-doc .dval{white-space:pre-line}
+.tool-doc .dval em{color:var(--muted)}
+.tool-doc table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tool-doc th,.tool-doc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tool-doc th{font-family:Verdana,system-ui,sans-serif;font-size:12px;background:#f3efe6}
+.tool-doc tr.tot td{font-weight:700}
+.tool-table-wrap{overflow-x:auto}
+.tool-doc .chk{padding:5px 0 5px 26px;position:relative}
+.tool-doc .chk::before{position:absolute;left:2px;top:5px;font-weight:700;color:var(--accent2)}
+.tool-doc .chk.done::before{content:"✓"}
+.tool-doc .chk.todo::before{content:"☐";color:var(--muted)}
+.tool-doc .chk span{color:var(--muted);font-size:13px;display:block}
+.tool-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.tool-progress{flex:1;min-width:160px;height:10px;background:#ece7da;border-radius:999px;overflow:hidden}
+.tool-progress>div{height:100%;width:0;background:var(--accent2);border-radius:999px;transition:width .25s}
+.tool-progress-label{font-family:Verdana,system-ui,sans-serif;font-size:13px;color:var(--muted);white-space:nowrap}
+.tool-form fieldset{border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:6px 14px 12px;background:var(--card)}
+.tool-form legend{font-family:Verdana,system-ui,sans-serif;font-weight:700;font-size:14px;padding:0 6px}
+.tool-form .hint{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.tool-form label.check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.tool-form label.check input{width:auto;margin-top:3px;flex:none}
+.tool-form label.check small{display:block;color:var(--muted);font-size:12.5px}
+.tool-form .range-row{display:flex;gap:10px;align-items:center;margin-top:4px}
+.tool-form .range-row input[type=range]{flex:1}
+.tool-form .range-row input[type=number]{width:86px;flex:none}
+.tool-form .bucket-amt{font-weight:700;color:var(--accent2);font-family:Verdana,system-ui,sans-serif;font-size:13px}
+.tool-warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.tool-warn b{display:block;margin-bottom:4px}
+html[data-theme="dark"] .tool-warn{background:#2a1c0e;border-color:#7c4a12;color:#fcd9a8}
+html[data-theme="dark"] .tool-doc th{background:#1f2942}
+html[data-theme="dark"] .tool-progress{background:#1f2942}
+html[data-theme="dark"] .tool-form fieldset{background:var(--card)}
+@media(max-width:900px){.tool-layout{grid-template-columns:1fr}.tool-preview{position:static}}
+@media print{
+ .topbar,footer,.tool-no-print,.nl,#themeToggle{display:none!important}
+ body{background:#fff}
+ .wrap{max-width:none;padding:0}
+ .tool-layout{display:block;margin:0}
+ .tool-preview{position:static}
+ .tool-doc{border:0;padding:0;font-size:13px}
+ .tool-doc th{background:#fff!important}
+}
+.pick-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.pick-card h3{margin:.2em 0 .3em}
+.pick-best{font-family:Verdana,system-ui,sans-serif;font-size:13px;font-weight:700;color:var(--accent2)}
+.pick-meta{font-size:12.5px;color:var(--muted);font-family:Verdana,system-ui,sans-serif}
+a.btn{text-decoration:none;display:inline-block}
+/* tool-pages:end */
 </style>
 
 <header class="topbar"><div class="topbar-in">
@@ -159,6 +216,7 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
   <p>This guide curates the durable shelf, how to read each for use, and a yearly reread rhythm.</p>
   <nav class="toc" aria-label="Table of contents"><b>Contents</b> · <a href="#sec-the-durable-shelf">The durable shelf</a> · <a href="#sec-read-for-use">Read for use</a> · <a href="#sec-reread-rhythm">Reread rhythm</a> · <a href="#sec-building-a-team-learning">Building a team learning system</a> · <a href="#howto">Method</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a> · <a href="#faqs">FAQs</a></nav>
   <section class="block" id="sec-the-durable-shelf"><h2>The durable shelf</h2><p>Start with <a href="/marketing-frameworks/stp-marketing-model/">positioning</a> and strategy (Ogilvy, Ries and Trout, <a href="/marketing-frameworks/porters-five-forces/">Porter</a> essentials), add psychology (Cialdini, Kahneman), storytelling (Miller, Heath brothers), data and testing (Kohavi, Hubbard) and modern growth (Ellis and recent distribution notes). Twenty titles read deeply outperform endless lists. Borrow before buying; buy what you annotate.</p></section><section class="block" id="sec-read-for-use"><h2>Read for use</h2><p>Read with a live problem: one question per book, notes as decisions, one applied test per title. Keep a commonplace file of mechanisms with your own examples. Teach each book once — a lunch-and-learn or essay — to lock retention.</p></section><section class="block" id="sec-reread-rhythm"><h2>Reread rhythm</h2><p>Revisit <a href="/marketing-frameworks/stp-marketing-model/">positioning</a> yearly, psychology before campaigns, testing before budgets. Retire books that no longer change decisions. Build a team shelf with lending rules and quarterly picks tied to current constraints.</p></section><section class="block" id="sec-building-a-team-learning"><h2>Building a team learning system</h2><p>One reader learns; a system compounds: shared shelf with borrowing rules, chapter discussions tied to live briefs, applied tests logged per book, and a wiki of mechanisms with your own examples. Assign books to constraints and measure applied tests, not books finished.</p></section>
+  <section class="block" id="buyshelf"><h2>Buy the shelf on Amazon.in</h2><div class="answer"><b>Affiliate disclosure:</b> the buttons below are Amazon.in affiliate links (tag marketersguid-21). If you buy through them we may earn a commission at no extra cost to you. Titles are chosen by the shelf criteria in this guide — no publisher or manufacturer pays for placement, and we do not print prices because they change; check the live price and edition on Amazon.in.</div><div class="pick-card"><h3>Ogilvy on Advertising — David Ogilvy</h3><p class="pick-best">The positioning and copywriting foundation text</p><p>Paperback classic (first published 1963) · Read for mechanism: research, positioning, headlines and long-copy discipline</p><p>Ogilvy's own account of building an agency on research and clear propositions. Still the sharpest short statement of why vague copy loses.</p><p class="tiny"><b>Check before buying:</b> Check the edition/format on the product page before ordering — several printings exist.</p><p><a class="btn" href="https://www.amazon.in/dp/1853756156/?tag=marketersguid-21" target="_blank" rel="sponsored nofollow noopener">View on Amazon.in →</a></p><p class="pick-meta">ASIN 1853756156 · Price and variant are live on Amazon.in — links carry our Associate tag (marketersguid-21) at no extra cost to you.</p></div><div class="pick-card"><h3>Positioning: The Battle for Your Mind — Ries &amp; Trout</h3><p class="pick-best">Start here for positioning decisions</p><p>Paperback · Read for mechanism: own a word in the prospect's mind, then ladder claims to proof</p><p>The book that named positioning. Pair its ladder with the STP guide on this site and most “me-too” pages explain themselves.</p><p class="tiny"><b>Check before buying:</b> Examples are dated US retail; the mechanism, not the cases, is the point.</p><p><a class="btn" href="https://www.amazon.in/dp/0071373586/?tag=marketersguid-21" target="_blank" rel="sponsored nofollow noopener">View on Amazon.in →</a></p><p class="pick-meta">ASIN 0071373586 · Price and variant are live on Amazon.in — links carry our Associate tag (marketersguid-21) at no extra cost to you.</p></div><div class="pick-card"><h3>Influence: The Psychology of Persuasion — Cialdini</h3><p class="pick-best">Understand why messages persuade (and when they shouldn't be used)</p><p>New and expanded edition, paperback · Read for mechanism: reciprocity, social proof, authority, scarcity — with warrants and limits</p><p>The evidence-based map of persuasion principles every copywriter uses. Read the limits chapters too: ethical use is part of the method.</p><p class="tiny"><b>Check before buying:</b> Persuasion techniques without a real offer underneath produce complaints, not customers.</p><p><a class="btn" href="https://www.amazon.in/dp/0063138808/?tag=marketersguid-21" target="_blank" rel="sponsored nofollow noopener">View on Amazon.in →</a></p><p class="pick-meta">ASIN 0063138808 · Price and variant are live on Amazon.in — links carry our Associate tag (marketersguid-21) at no extra cost to you.</p></div><div class="pick-card"><h3>Thinking, Fast and Slow — Daniel Kahneman</h3><p class="pick-best">Judgement under uncertainty: research, forecasting, pricing</p><p>Paperback · Read for mechanism: System 1/System 2, base rates, loss aversion — then apply to your funnel numbers</p><p>The deepest available check on a marketer's own intuition. Slow, but one careful read changes how you brief research and read dashboards.</p><p class="tiny"><b>Check before buying:</b> Multiple editions exist on Amazon.in — confirm you are ordering the paperback, not a used/library binding.</p><p><a class="btn" href="https://www.amazon.in/dp/0141033576/?tag=marketersguid-21" target="_blank" rel="sponsored nofollow noopener">View on Amazon.in →</a></p><p class="pick-meta">ASIN 0141033576 · Price and variant are live on Amazon.in — links carry our Associate tag (marketersguid-21) at no extra cost to you.</p></div></section>
   <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps"><li><b>Build the shelf.</b> Twenty durable titles across five crafts.</li><li><b>Read with a problem.</b> One question, notes as decisions.</li><li><b>Apply one test.</b> Single experiment per book.</li><li><b>Teach once.</b> Essay or session to lock learning.</li><li><b>Reread yearly.</b> Tie revisits to current constraints.</li></ol></section>
   <section class="block" id="examples"><h2>Worked examples</h2><h3>Manager builds team shelf</h3><p>A manager bought twenty copies of two <a href="/marketing-frameworks/stp-marketing-model/">positioning</a> classics and ran lunch discussions tied to live briefs. Brief quality improved within a quarter.</p><h3>Founder reads for launch</h3><p>A founder read three testing titles against one launch, pre-registering kill criteria. The launch failed cheap and the second succeeded.</p><h3>Chapter-a-week club lifts briefs</h3><p>A growth team read one classic together, one chapter weekly, each member proposing one test. Brief quality visibly improved within two months.</p></section>
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn"><li>Shelf as decoration.</li><li>Reading without a live problem.</li><li>Chasing new titles over rereading great ones.</li></ul></section>
@@ -176,7 +234,7 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
 <div><h3 class="footh">Library</h3><a href="/case-studies/">Case Studies</a><a href="/blog/">Journal</a><a href="/resources/">Templates &amp; Resources</a><a href="/sitemap/">Sitemap</a><a href="/about/">How we write</a><a href="/contact/">Contact</a></div>
 </div><div class="foot-base">© <span id="year">2026</span> MarketersGuide.org — Understand Marketing. Master the Discipline. · <a href="/sitemap/" style="display:inline">Sitemap</a></div></footer>
 
-<script type="module" src="/src/app.js?v=04baccbb2cb5"></script>
+<script type="module" src="/src/app.js?v=1497a54eab"></script>
 
 </body>
 </html>

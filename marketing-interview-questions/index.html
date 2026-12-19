@@ -121,6 +121,63 @@ html[data-theme="dark"] img{filter:brightness(.93)}
 html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:var(--line)}
 @media(max-width:1024px){#themeToggle{margin-left:auto}#navToggle{margin-left:8px}}
 /* night-mode:end */
+/* tool-pages:start */
+.tool-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin:20px 0}
+.tool-layout>*{min-width:0}
+.tool-preview{position:sticky;top:84px}
+.tool-doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;font-size:14.5px}
+.tool-doc h3{margin:.1em 0 .8em;font-size:18px}
+.tool-doc h4{margin:1.1em 0 .4em;font-size:15px}
+.tool-doc p{margin:0 0 .8em;text-align:left}
+.tool-doc .dlabel{display:block;font-family:Verdana,system-ui,sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-bottom:2px}
+.tool-doc .dval{white-space:pre-line}
+.tool-doc .dval em{color:var(--muted)}
+.tool-doc table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tool-doc th,.tool-doc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tool-doc th{font-family:Verdana,system-ui,sans-serif;font-size:12px;background:#f3efe6}
+.tool-doc tr.tot td{font-weight:700}
+.tool-table-wrap{overflow-x:auto}
+.tool-doc .chk{padding:5px 0 5px 26px;position:relative}
+.tool-doc .chk::before{position:absolute;left:2px;top:5px;font-weight:700;color:var(--accent2)}
+.tool-doc .chk.done::before{content:"✓"}
+.tool-doc .chk.todo::before{content:"☐";color:var(--muted)}
+.tool-doc .chk span{color:var(--muted);font-size:13px;display:block}
+.tool-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.tool-progress{flex:1;min-width:160px;height:10px;background:#ece7da;border-radius:999px;overflow:hidden}
+.tool-progress>div{height:100%;width:0;background:var(--accent2);border-radius:999px;transition:width .25s}
+.tool-progress-label{font-family:Verdana,system-ui,sans-serif;font-size:13px;color:var(--muted);white-space:nowrap}
+.tool-form fieldset{border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:6px 14px 12px;background:var(--card)}
+.tool-form legend{font-family:Verdana,system-ui,sans-serif;font-weight:700;font-size:14px;padding:0 6px}
+.tool-form .hint{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.tool-form label.check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.tool-form label.check input{width:auto;margin-top:3px;flex:none}
+.tool-form label.check small{display:block;color:var(--muted);font-size:12.5px}
+.tool-form .range-row{display:flex;gap:10px;align-items:center;margin-top:4px}
+.tool-form .range-row input[type=range]{flex:1}
+.tool-form .range-row input[type=number]{width:86px;flex:none}
+.tool-form .bucket-amt{font-weight:700;color:var(--accent2);font-family:Verdana,system-ui,sans-serif;font-size:13px}
+.tool-warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.tool-warn b{display:block;margin-bottom:4px}
+html[data-theme="dark"] .tool-warn{background:#2a1c0e;border-color:#7c4a12;color:#fcd9a8}
+html[data-theme="dark"] .tool-doc th{background:#1f2942}
+html[data-theme="dark"] .tool-progress{background:#1f2942}
+html[data-theme="dark"] .tool-form fieldset{background:var(--card)}
+@media(max-width:900px){.tool-layout{grid-template-columns:1fr}.tool-preview{position:static}}
+@media print{
+ .topbar,footer,.tool-no-print,.nl,#themeToggle{display:none!important}
+ body{background:#fff}
+ .wrap{max-width:none;padding:0}
+ .tool-layout{display:block;margin:0}
+ .tool-preview{position:static}
+ .tool-doc{border:0;padding:0;font-size:13px}
+ .tool-doc th{background:#fff!important}
+}
+.pick-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.pick-card h3{margin:.2em 0 .3em}
+.pick-best{font-family:Verdana,system-ui,sans-serif;font-size:13px;font-weight:700;color:var(--accent2)}
+.pick-meta{font-size:12.5px;color:var(--muted);font-family:Verdana,system-ui,sans-serif}
+a.btn{text-decoration:none;display:inline-block}
+/* tool-pages:end */
 </style>
 
 <header class="topbar"><div class="topbar-in">
@@ -159,6 +216,7 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
   <p>This guide gives the questions managers actually ask, <a href="/marketing-frameworks/">frameworks</a> for strong answers, and how to present portfolio proof.</p>
   <nav class="toc" aria-label="Table of contents"><b>Contents</b> · <a href="#sec-the-questions-that-matte">The questions that matter</a> · <a href="#sec-frameworks-for-answers">Frameworks for answers</a> · <a href="#sec-proof-and-close">Proof and close</a> · <a href="#sec-salary-and-offer-negotia">Salary and offer negotiation</a> · <a href="#howto">Method</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a> · <a href="#faqs">FAQs</a></nav>
   <section class="block" id="sec-the-questions-that-matte"><h2>The questions that matter</h2><p>Expect: tell me about a test you ran (hypothesis, method, result, decision); how do you allocate budget; what would you do in the first 30 days; how do you report failure; how do you work with sales. Each probes diagnosis, choice and honesty. Prepare two stories per question with numbers and artefacts.</p></section><section class="block" id="sec-frameworks-for-answers"><h2>Frameworks for answers</h2><p>Use situation, constraint, action, result and learning — plus what you would do differently. Show workings: baselines, <a href="/market-research/market-segmentation/">segments</a>, windows and kill criteria. Name trade-offs explicitly; managers trust candidates who can say what they would not do.</p></section><section class="block" id="sec-proof-and-close"><h2>Proof and close</h2><p>Bring artefacts: audits, <a href="/marketing-analytics/marketing-dashboard/">dashboards</a>, rewritten pages with before and after. Ask sharp questions about definitions, budgets and review cadence — you interview them on seriousness. Follow up with a 30-60-90 note that shows you listened.</p></section><section class="block" id="sec-salary-and-offer-negotia"><h2>Salary and offer negotiation</h2><p>Treat offers as packages: base, bonus formula, equity, scope, title accuracy, review date and progression. Research bands from multiple sources, anchor with market data plus your proof, counter once politely, and get agreements in writing. The strongest leverage is a credible alternative.</p></section>
+
   <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps"><li><b>Bank stories.</b> Two numbered stories per common question.</li><li><b>Learn frameworks.</b> Structure plus workings plus trade-offs.</li><li><b>Bring artefacts.</b> Audits and <a href="/marketing-analytics/marketing-dashboard/">dashboards</a> with numbers.</li><li><b>Ask sharply.</b> Definitions, budgets, cadence, sales alignment.</li><li><b>Follow up.</b> 30-60-90 note tied to what you heard.</li></ol></section>
   <section class="block" id="examples"><h2>Worked examples</h2><h3>Junior wins with audit</h3><p>A junior brought a teardown of the hiring company <a href="/marketing-frameworks/marketing-funnel/">funnel</a> with three fixes. The interview became a working session and the offer followed.</p><h3>Lead wins with kill story</h3><p>A lead described killing a beloved channel with incrementality evidence and reallocating to winners. Honesty about failure closed the senior hire.</p><h3>Parallel process doubles leverage</h3><p>A candidate ran three processes to offer stage simultaneously. Each offer improved the others, and the final package beat the first by a third.</p></section>
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn"><li>Channel trivia without decisions.</li><li>Stories without numbers.</li><li>No questions about how success is judged.</li></ul></section>
@@ -176,7 +234,7 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
 <div><h3 class="footh">Library</h3><a href="/case-studies/">Case Studies</a><a href="/blog/">Journal</a><a href="/resources/">Templates &amp; Resources</a><a href="/sitemap/">Sitemap</a><a href="/about/">How we write</a><a href="/contact/">Contact</a></div>
 </div><div class="foot-base">© <span id="year">2026</span> MarketersGuide.org — Understand Marketing. Master the Discipline. · <a href="/sitemap/" style="display:inline">Sitemap</a></div></footer>
 
-<script type="module" src="/src/app.js?v=04baccbb2cb5"></script>
+<script type="module" src="/src/app.js?v=1497a54eab"></script>
 
 </body>
 </html>
