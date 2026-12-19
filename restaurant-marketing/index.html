@@ -121,6 +121,63 @@ html[data-theme="dark"] img{filter:brightness(.93)}
 html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"] td{border-color:var(--line)}
 @media(max-width:1024px){#themeToggle{margin-left:auto}#navToggle{margin-left:8px}}
 /* night-mode:end */
+/* tool-pages:start */
+.tool-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;margin:20px 0}
+.tool-layout>*{min-width:0}
+.tool-preview{position:sticky;top:84px}
+.tool-doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;font-size:14.5px}
+.tool-doc h3{margin:.1em 0 .8em;font-size:18px}
+.tool-doc h4{margin:1.1em 0 .4em;font-size:15px}
+.tool-doc p{margin:0 0 .8em;text-align:left}
+.tool-doc .dlabel{display:block;font-family:Verdana,system-ui,sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-bottom:2px}
+.tool-doc .dval{white-space:pre-line}
+.tool-doc .dval em{color:var(--muted)}
+.tool-doc table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tool-doc th,.tool-doc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tool-doc th{font-family:Verdana,system-ui,sans-serif;font-size:12px;background:#f3efe6}
+.tool-doc tr.tot td{font-weight:700}
+.tool-table-wrap{overflow-x:auto}
+.tool-doc .chk{padding:5px 0 5px 26px;position:relative}
+.tool-doc .chk::before{position:absolute;left:2px;top:5px;font-weight:700;color:var(--accent2)}
+.tool-doc .chk.done::before{content:"✓"}
+.tool-doc .chk.todo::before{content:"☐";color:var(--muted)}
+.tool-doc .chk span{color:var(--muted);font-size:13px;display:block}
+.tool-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.tool-progress{flex:1;min-width:160px;height:10px;background:#ece7da;border-radius:999px;overflow:hidden}
+.tool-progress>div{height:100%;width:0;background:var(--accent2);border-radius:999px;transition:width .25s}
+.tool-progress-label{font-family:Verdana,system-ui,sans-serif;font-size:13px;color:var(--muted);white-space:nowrap}
+.tool-form fieldset{border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:6px 14px 12px;background:var(--card)}
+.tool-form legend{font-family:Verdana,system-ui,sans-serif;font-weight:700;font-size:14px;padding:0 6px}
+.tool-form .hint{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.tool-form label.check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}
+.tool-form label.check input{width:auto;margin-top:3px;flex:none}
+.tool-form label.check small{display:block;color:var(--muted);font-size:12.5px}
+.tool-form .range-row{display:flex;gap:10px;align-items:center;margin-top:4px}
+.tool-form .range-row input[type=range]{flex:1}
+.tool-form .range-row input[type=number]{width:86px;flex:none}
+.tool-form .bucket-amt{font-weight:700;color:var(--accent2);font-family:Verdana,system-ui,sans-serif;font-size:13px}
+.tool-warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.tool-warn b{display:block;margin-bottom:4px}
+html[data-theme="dark"] .tool-warn{background:#2a1c0e;border-color:#7c4a12;color:#fcd9a8}
+html[data-theme="dark"] .tool-doc th{background:#1f2942}
+html[data-theme="dark"] .tool-progress{background:#1f2942}
+html[data-theme="dark"] .tool-form fieldset{background:var(--card)}
+@media(max-width:900px){.tool-layout{grid-template-columns:1fr}.tool-preview{position:static}}
+@media print{
+ .topbar,footer,.tool-no-print,.nl,#themeToggle{display:none!important}
+ body{background:#fff}
+ .wrap{max-width:none;padding:0}
+ .tool-layout{display:block;margin:0}
+ .tool-preview{position:static}
+ .tool-doc{border:0;padding:0;font-size:13px}
+ .tool-doc th{background:#fff!important}
+}
+.pick-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.pick-card h3{margin:.2em 0 .3em}
+.pick-best{font-family:Verdana,system-ui,sans-serif;font-size:13px;font-weight:700;color:var(--accent2)}
+.pick-meta{font-size:12.5px;color:var(--muted);font-family:Verdana,system-ui,sans-serif}
+a.btn{text-decoration:none;display:inline-block}
+/* tool-pages:end */
 </style>
 
 <header class="topbar"><div class="topbar-in">
@@ -159,6 +216,7 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
   <p>This guide covers local visibility, menu and visual selling, booking and queue management, and the regulars engine that protects full-price weekends.</p>
   <nav class="toc" aria-label="Table of contents"><b>Contents</b> · <a href="#sec-own-local-discovery">Own local discovery</a> · <a href="#sec-sell-with-menus-and-phot">Sell with menus and photography</a> · <a href="#sec-reservations-queues-and-">Reservations, queues and regulars</a> · <a href="#sec-delivery-and-off-premise">Delivery and off-premise, profitably</a> · <a href="#howto">Method</a> · <a href="#examples">Examples</a> · <a href="#mistakes">Mistakes</a> · <a href="#faqs">FAQs</a></nav>
   <section class="block" id="sec-own-local-discovery"><h2>Own local discovery</h2><p>Most first-time guests find you within days of visiting: maps, reviews, best-of lists and delivery apps. Keep profiles accurate with current hours, menus, photos of the actual room and dishes, and a review velocity that never stalls. Build one page per high-intent search (cuisine plus area, occasion plus area) with menus, prices and booking buttons — thin aggregator listings lose to specific, bookable pages.</p></section><section class="block" id="sec-sell-with-menus-and-phot"><h2>Sell with menus and photography</h2><p>Your menu is a sales page: lead with signatures, describe concretely, price without apology, and photograph hero dishes in real light. Online, the same discipline applies to delivery listings — tight menu, accurate times, packaging that survives the ride. Track dish-level contribution and push photography and specials toward high-margin signatures, not just popular ones.</p></section><section class="block" id="sec-reservations-queues-and-"><h2>Reservations, queues and regulars</h2><p>Treat the book as yield management: deposits for peak, waitlists with honest times, pre-orders for groups, and rebooking prompts before guests leave. Capture every booker legally and run occasion reminders, set-menu launches and first-refusal events for regulars. Measure covers, average spend, no-show rate and repeat-visit rate by cohort — and protect weekends by solving midweek with rituals instead of discounts.</p></section><section class="block" id="sec-delivery-and-off-premise"><h2>Delivery and off-premise, profitably</h2><p>Delivery apps are discovery with a 30 percent tax: list with tight menus, travel-safe packaging and accurate times, then convert every order into direct reorders with packaging inserts and first-party ordering. Price the channels separately — delivery portions and bundles that protect margin after commission — and track contribution per channel, not just sales.</p><p>Dark kitchens and meal kits only earn their place when the numbers survive full costing.</p></section>
+
   <section class="block" id="howto"><h2>How to apply it, step by step</h2><ol class="steps"><li><b>Fix discovery.</b> Maps, reviews, hours, menus and bookable occasion pages accurate and current.</li><li><b>Sell the menu.</b> Signature-led menu design, real photography, delivery listings tightened for travel.</li><li><b>Manage the book.</b> Deposits, waitlists, pre-orders and pacing matched to kitchen capacity.</li><li><b>Build regulars.</b> Capture bookers, occasion reminders, set rituals, referral prompts.</li><li><b>Protect margin.</b> Midweek rituals over blanket offers; push high-contribution dishes.</li></ol></section>
   <section class="block" id="examples"><h2>Worked examples</h2><h3>Neighbourhood bistro steadies midweek</h3><p>A 60-cover bistro launched a Tuesday supper club with a fixed menu and winemaker notes, marketed only to its past-booker list. Tuesdays moved from loss to booked-out while weekend pricing held.</p><h3>QSR grows delivery without discounting</h3><p>A quick-service group tightened delivery menus to travel-safe bestsellers, fixed time estimates and added bundle deals. Ratings recovered and average order value rose without voucher dependence.</p><h3>First-party ordering wins regulars back</h3><p>A neighbourhood group added simple direct ordering with saved favourites and a loyalty stamp, promoted only through packaging inserts and receipts. Direct share of delivery grew to half within a year, restoring margin the apps had eaten.</p></section>
   <section class="block" id="mistakes"><h2>Common mistakes</h2><ul class="ticks warn"><li>Blanket discounts that fill Friday with the wrong crowd.</li><li>Stale photography that undersells the actual room.</li><li>No-show chaos from deposit-free peak bookings.</li></ul></section>
@@ -176,7 +234,7 @@ html[data-theme="dark"] table,html[data-theme="dark"] th,html[data-theme="dark"]
 <div><h3 class="footh">Library</h3><a href="/case-studies/">Case Studies</a><a href="/blog/">Journal</a><a href="/resources/">Templates &amp; Resources</a><a href="/sitemap/">Sitemap</a><a href="/about/">How we write</a><a href="/contact/">Contact</a></div>
 </div><div class="foot-base">© <span id="year">2026</span> MarketersGuide.org — Understand Marketing. Master the Discipline. · <a href="/sitemap/" style="display:inline">Sitemap</a></div></footer>
 
-<script type="module" src="/src/app.js?v=04baccbb2cb5"></script>
+<script type="module" src="/src/app.js?v=1497a54eab"></script>
 
 </body>
 </html>
